@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RakyatFund — Patungan Modal Usaha UMKM Syariah</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              bg: '#F0F7FF',
+              royal: '#1D4ED8',
+              sky: '#0284C7',
+              navy: '#0F172A',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F0F7FF;
+      color: #0F172A;
+    }
+    .hero-blue {
+      background: linear-gradient(135deg, #0F172A 0%, #1D4ED8 55%, #0284C7 100%);
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: #E0F2FE; }
+    ::-webkit-scrollbar-thumb { background: #93C5FD; border-radius: 9999px; }
+  </style>
+</head>
+<body class="antialiased min-h-screen flex flex-col">
+
+  <!-- HEADER & NAVIGASI SEDERHANA (3 MENU UTAMA) -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-blue-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <!-- Logo & Tagline -->
+        <div class="flex items-center justify-between">
+          <a href="#" onclick="switchPage('beri-modal'); return false;" class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1D4ED8] to-[#0284C7] flex items-center justify-center text-white shadow-md shadow-blue-600/20">
+              <i class="fa-solid fa-hand-holding-heart text-lg"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="font-display font-extrabold text-xl tracking-tight text-[#0F172A]">Rakyat<span class="text-[#1D4ED8]">Fund</span></span>
+                <span class="text-[11px] font-bold bg-blue-50 text-[#1D4ED8] border border-blue-200 px-2 py-0.5 rounded-md">Syariah</span>
+              </div>
+              <p class="text-[11px] text-slate-500">Patungan Modal Usaha UMKM • Aman & Transparan</p>
+            </div>
+          </a>
+
+          <!-- Tombol Reset di Mobile -->
+          <button onclick="resetAllDemo()" class="lg:hidden text-xs text-slate-500 hover:text-[#1D4ED8] px-2.5 py-1.5 rounded-lg border border-slate-200">
+            <i class="fa-solid fa-rotate-right mr-1"></i>Reset
+          </button>
+        </div>
+
+        <!-- 3 MENU UTAMA + BADGE REGULASI -->
+        <div class="flex flex-wrap items-center justify-between lg:justify-end gap-2">
+          <nav class="flex flex-wrap items-center gap-1.5">
+            <button id="menu-beri-modal" onclick="switchPage('beri-modal')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
+              <i class="fa-solid fa-hand-holding-dollar"></i>
+              <span>Beri Modal Usaha</span>
+            </button>
+
+            <button id="menu-ajukan-modal" onclick="switchPage('ajukan-modal')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2">
+              <i class="fa-solid fa-store"></i>
+              <span>Ajukan Modal Usaha</span>
+            </button>
+
+            <button id="menu-cek-pengajuan" onclick="switchPage('cek-pengajuan')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center gap-2 relative">
+              <i class="fa-solid fa-clipboard-check"></i>
+              <span>Cek & Setujui Pengajuan</span>
+              <span id="pending-counter" class="hidden bg-[#0284C7] text-white text-[11px] font-extrabold px-2 py-0.5 rounded-full">1</span>
+            </button>
+          </nav>
+
+          <div class="hidden xl:flex items-center gap-1.5 bg-blue-50 border border-blue-200 text-[#1D4ED8] px-3 py-1.5 rounded-xl text-[11px] font-semibold">
+            <i class="fa-solid fa-shield-halved text-[#0284C7]"></i>
+            <span>Mode Simulasi Prototype (Sesuai POJK 40/2024 & UU PDP)</span>
+          </div>
+
+          <button onclick="resetAllDemo()" title="Kembalikan data simulasi ke awal" class="hidden lg:inline-flex items-center gap-1 text-xs text-slate-400 hover:text-[#1D4ED8] px-2.5 py-2 rounded-xl border border-transparent hover:border-blue-100 transition">
+            <i class="fa-solid fa-rotate-right"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- NOTIFIKASI TOAST -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- KONTEN UTAMA -->
+  <main class="flex-1">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: BERI MODAL USAHA (UTAMA)                                       -->
+    <!-- ===================================================================== -->
+    <section id="page-beri-modal" class="pb-14">
+
+      <!-- HERO BANNER BIRU RINGKAS -->
+      <div class="hero-blue text-white py-10 sm:py-12 px-4 sm:px-6 border-b-4 border-sky-400">
+        <div class="max-w-6xl mx-auto flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-3 max-w-2xl">
+            <div class="inline-flex items-center gap-2 bg-white/15 border border-white/25 px-3 py-1 rounded-full text-[11px] font-semibold text-sky-100">
+              <i class="fa-solid fa-building-columns text-sky-300"></i>
+              <span>Penyaluran Aman Melalui Rekening Penampungan (Escrow) Mitra Berizin OJK</span>
+            </div>
+            <h1 class="font-display text-2xl sm:text-4xl font-extrabold leading-tight">
+              Bantu Usaha Kecil Berkembang, Bagi Hasilnya Jelas & Adil
+            </h1>
+            <p class="text-blue-100 text-sm sm:text-base leading-relaxed">
+              Modal usaha berasal dari patungan masyarakat yang ditampung di rekening escrow mitra berizin OJK, lalu disalurkan 100% langsung ke rekening pemilik UMKM terverifikasi.
+            </p>
+          </div>
+
+          <!-- BADGE STATUS PORTOFOLIO SAYA -->
+          <div class="bg-white/10 backdrop-blur-md border border-white/25 rounded-2xl p-5 min-w-[260px] shadow-lg">
+            <div class="flex items-center gap-2.5 text-sky-200 text-xs font-bold uppercase tracking-wider mb-2">
+              <i class="fa-solid fa-wallet text-sky-300"></i>
+              <span>Portofolio Simulasi Saya</span>
+            </div>
+            <div id="my-total-support" class="font-display text-2xl font-extrabold text-white">Rp 0</div>
+            <p id="my-count-support" class="text-xs text-blue-100 mt-1">0 Usaha UMKM didukung • 0% biaya tersembunyi</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 mt-8 space-y-12">
+
+        <!-- PENJELASAN 2 CARA KERJA SAMA (2 KARTU BERDAMPINGAN BAHASA AWAM) -->
+        <div>
+          <div class="mb-4">
+            <h2 class="font-display text-lg sm:text-xl font-bold text-[#0F172A]">Pahami 2 Cara Kerja Sama (Akad Syariah)</h2>
+            <p class="text-slate-600 text-xs sm:text-sm">Pilih cara patungan yang paling sesuai dengan kenyamanan Anda—tanpa bunga tetap.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Kartu 1: Mudharabah -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-blue-200 shadow-sm space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-lg bg-[#1D4ED8] text-white text-xs font-bold">100% Modal dari Pendana (Akad Mudharabah)</span>
+                <i class="fa-solid fa-handshake text-[#1D4ED8] text-lg"></i>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Pendana menanggung modal penuh (100%), sementara UMKM menjalankan usaha. <strong>Untung dibagi sesuai kesepakatan</strong>; jika rugi usaha normal (bukan kelalaian UMKM), kerugian modal ditanggung pendana dan UMKM rugi tenaga.
+              </p>
+            </div>
+
+            <!-- Kartu 2: Musyarakah -->
+            <div class="bg-white rounded-2xl p-5 sm:p-6 border border-sky-200 shadow-sm space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="px-3 py-1 rounded-lg bg-[#0284C7] text-white text-xs font-bold">Modal Patungan Bersama (Akad Musyarakah)</span>
+                <i class="fa-solid fa-people-group text-[#0284C7] text-lg"></i>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                Pendana dan UMKM sama-sama menyetor modal usaha. <strong>Untung dibagi sesuai kesepakatan</strong>; jika terjadi rugi usaha normal, kerugian dibagi adil sesuai porsi modal masing-masing.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- KATALOG PILIHAN USAHA UMKM + FILTER PENCOCOKAN USAHA -->
+        <div>
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-[#1D4ED8] bg-blue-100 px-3 py-1 rounded-full">Pencocokan Usaha (Sharia Project Matching)</span>
+              <h2 class="font-display text-xl sm:text-2xl font-bold text-[#0F172A] mt-2">Pilih Usaha UMKM yang Ingin Dibantu</h2>
+              <p class="text-slate-600 text-xs sm:text-sm">Setiap usaha menampilkan rekening tujuan pencairan UMKM yang sudah terverifikasi e-KYC.</p>
+            </div>
+
+            <!-- Filter Cepat -->
+            <div id="filter-bar" class="flex flex-wrap gap-1.5">
+              <button onclick="setFilter('all')" data-filter="all" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Semua Usaha</button>
+              <button onclick="setFilter('Mudharabah')" data-filter="Mudharabah" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">100% Modal Pendana</button>
+              <button onclick="setFilter('Musyarakah')" data-filter="Musyarakah" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Modal Patungan</button>
+              <button onclick="setFilter('Kuliner & Sembako')" data-filter="Kuliner & Sembako" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Kuliner & Sembako</button>
+              <button onclick="setFilter('Produksi & Kerajinan')" data-filter="Produksi & Kerajinan" class="filter-btn px-3 py-1.5 rounded-xl text-xs font-bold transition">Produksi & Kerajinan</button>
+            </div>
+          </div>
+
+          <!-- Grid Kartu Usaha UMKM -->
+          <div id="umkm-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Diisi otomatis oleh JavaScript -->
+          </div>
+
+          <!-- DAFTAR USAHA YANG SAYA DUKUNG -->
+          <div id="supported-section" class="hidden mt-8 bg-white rounded-2xl border-2 border-[#1D4ED8]/20 p-6 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3 mb-4">
+              <h3 class="font-display font-bold text-base sm:text-lg text-[#0F172A] flex items-center gap-2">
+                <i class="fa-solid fa-circle-check text-[#1D4ED8]"></i>
+                <span>Daftar Usaha UMKM yang Kamu Dukung (Simulasi)</span>
+              </h3>
+              <span class="text-xs text-slate-500">Pantau status transfer ke rekening UMKM & bukti nota belanja</span>
+            </div>
+            <div id="supported-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <!-- Diisi otomatis oleh JavaScript -->
+            </div>
+          </div>
+        </div>
+
+        <!-- KALKULATOR PERKIRAAN UNTUNG & RUGI (MUDAH DIPAHAMI) -->
+        <div class="bg-white rounded-2xl border border-blue-200 shadow-sm overflow-hidden">
+          <div class="bg-[#0F172A] text-white px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider bg-[#0284C7] text-white px-2.5 py-1 rounded-md">Simulasi Transparan</span>
+              <h2 class="font-display text-xl sm:text-2xl font-bold mt-2">Kalkulator Perkiraan Untung & Rugi Usaha</h2>
+              <p class="text-slate-300 text-xs sm:text-sm mt-0.5">Uji bagaimana hasil dibagi baik saat usaha mencetak laba maupun saat mengalami rugi normal.</p>
+            </div>
+          </div>
+
+          <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- KIRI: PENGATURAN SIMULASI -->
+            <div class="lg:col-span-6 space-y-5">
+              <!-- 1. Cara Kerja Sama -->
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">1. Pilih Cara Kerja Sama</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button type="button" id="calc-btn-mudharabah" onclick="setCalcScheme('Mudharabah')" class="p-3 rounded-xl text-left text-xs font-bold border transition">
+                    <span class="block text-sm">100% Modal Pendana</span>
+                    <span class="font-normal opacity-80">(Mudharabah • Porsi Modal 100%)</span>
+                  </button>
+                  <button type="button" id="calc-btn-musyarakah" onclick="setCalcScheme('Musyarakah')" class="p-3 rounded-xl text-left text-xs font-bold border transition">
+                    <span class="block text-sm">Modal Patungan 80:20</span>
+                    <span class="font-normal opacity-80">(Musyarakah • 80% Pendana : 20% UMKM)</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 2. Toggle Kondisi Usaha -->
+              <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">2. Pilih Simulasi Kondisi Usaha</label>
+                <div class="grid grid-cols-2 gap-2.5">
+                  <button type="button" id="calc-cond-profit" onclick="setCalcCondition('profit')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-arrow-trend-up"></i>
+                    <span>Jika Usaha Untung</span>
+                  </button>
+                  <button type="button" id="calc-cond-loss" onclick="setCalcCondition('loss')" class="py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-arrow-trend-down"></i>
+                    <span>Jika Usaha Rugi Normal</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- 3. Slider Modal & Laba/Rugi -->
+              <div class="space-y-4">
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span class="text-slate-700">3. Nominal Modal dari Kamu</span>
+                    <span id="calc-modal-label" class="text-[#1D4ED8]">Rp 5.000.000</span>
+                  </div>
+                  <input type="range" id="calc-modal-slider" min="500000" max="20000000" step="500000" value="5000000" oninput="calculateProfitLoss()" class="w-full accent-[#1D4ED8] cursor-pointer">
+                  <div class="flex justify-between text-[11px] text-slate-400">
+                    <span>Rp 500 Ribu</span>
+                    <span>Rp 10 Juta</span>
+                    <span>Rp 20 Juta</span>
+                  </div>
+                </div>
+
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span id="calc-outcome-title" class="text-slate-700">4. Perkiraan Laba Bersih Usaha</span>
+                    <span id="calc-outcome-label" class="text-[#0284C7]">Rp 2.000.000</span>
+                  </div>
+                  <input type="range" id="calc-outcome-slider" min="200000" max="10000000" step="200000" value="2000000" oninput="calculateProfitLoss()" class="w-full accent-[#0284C7] cursor-pointer">
+                  <div class="flex justify-between text-[11px] text-slate-400">
+                    <span>Rp 200 Ribu</span>
+                    <span>Rp 5 Juta</span>
+                    <span>Rp 10 Juta</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- KANAN: HASIL PERHITUNGAN OTOMATIS -->
+            <div id="calc-result-box" class="lg:col-span-6 bg-[#F0F7FF] border-2 border-blue-200 rounded-2xl p-6 space-y-4 transition-colors">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="calc-result-tag" class="text-xs font-bold uppercase tracking-wider text-[#1D4ED8] bg-white px-3 py-1 rounded-full border border-blue-200">
+                  Simulasi Pembagian Keuntungan
+                </span>
+                <span id="calc-ratio-badge" class="text-xs font-bold text-slate-600">Nisbah 60% Pendana : 40% UMKM</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
+                  <span id="calc-card1-label" class="text-xs font-semibold text-slate-500 block">Bagian Bersih untuk Kamu</span>
+                  <strong id="calc-card1-val" class="font-display text-2xl font-extrabold text-[#1D4ED8] block mt-1">Rp 1.188.000</strong>
+                  <span id="calc-card1-sub" class="text-[11px] text-slate-500 block mt-0.5">Setelah biaya layanan platform 1%</span>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200/80 shadow-sm">
+                  <span id="calc-card2-label" class="text-xs font-semibold text-slate-500 block">Bagian Pemilik Usaha (UMKM)</span>
+                  <strong id="calc-card2-val" class="font-display text-2xl font-extrabold text-[#0284C7] block mt-1">Rp 800.000</strong>
+                  <span id="calc-card2-sub" class="text-[11px] text-slate-500 block mt-0.5">40% dari laba bersih usaha</span>
+                </div>
+              </div>
+
+              <div id="calc-explanation" class="text-xs text-slate-700 bg-white/90 p-3.5 rounded-xl border border-blue-100 leading-relaxed">
+                <!-- Diisi otomatis oleh JavaScript -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: AJUKAN MODAL USAHA (FORMULIR UMKM LENGKAP DENGAN REKENING)     -->
+    <!-- ===================================================================== -->
+    <section id="page-ajukan-modal" class="hidden py-10 px-4 sm:px-6 max-w-3xl mx-auto">
+      <div class="bg-white rounded-2xl border border-blue-200 shadow-sm overflow-hidden">
+        <div class="hero-blue text-white p-6 sm:p-8">
+          <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-3 py-1 rounded-full">Formulir Pelaku UMKM</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold mt-2">Ajukan Tambahan Modal Usaha</h2>
+          <p class="text-blue-100 text-xs sm:text-sm mt-1">Lengkapi data usaha, kebutuhan modal, dan rekening bank tujuan pencairan atas nama pemilik usaha.</p>
+        </div>
+
+        <form onsubmit="handleSubmitProposal(event)" class="p-6 sm:p-8 space-y-6 text-sm">
+          <!-- Kelompok 1: Info Usaha -->
+          <div class="space-y-4">
+            <h3 class="font-display font-bold text-base text-[#0F172A] border-b border-slate-100 pb-2 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-[#1D4ED8] text-white text-xs flex items-center justify-center">1</span>
+              <span>Informasi Usaha UMKM</span>
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Nama Usaha *</label>
+                <input type="text" id="f-business-name" required placeholder="Contoh: Keripik Tempe Bu Rina" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Nama Pemilik (Sesuai KTP) *</label>
+                <input type="text" id="f-owner-name" required placeholder="Contoh: Rina Marlina" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Sektor Usaha *</label>
+                <select id="f-category" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 bg-white outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+                  <option value="Kuliner & Sembako">Kuliner & Sembako</option>
+                  <option value="Produksi & Kerajinan">Produksi & Kerajinan</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Lokasi Usaha *</label>
+                <input type="text" id="f-location" required placeholder="Contoh: Kajen, Kab. Pekalongan" value="Kajen, Pekalongan" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+              </div>
+            </div>
+          </div>
+
+          <!-- Kelompok 2: Kebutuhan Modal -->
+          <div class="space-y-4">
+            <h3 class="font-display font-bold text-base text-[#0F172A] border-b border-slate-100 pb-2 flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-[#1D4ED8] text-white text-xs flex items-center justify-center">2</span>
+              <span>Kebutuhan Modal & Cara Kerja Sama</span>
+            </h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Jumlah Modal (Rp) *</label>
+                <input type="number" id="f-amount" required min="1000000" step="500000" value="9000000" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 font-bold text-[#1D4ED8] outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Tenor (Bulan) *</label>
+                <select id="f-tenor" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 bg-white outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+                  <option value="3">3 Bulan</option>
+                  <option value="6" selected>6 Bulan</option>
+                  <option value="9">9 Bulan</option>
+                  <option value="12">12 Bulan</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Jenis Kerja Sama *</label>
+                <select id="f-scheme" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 bg-white outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+                  <option value="Mudharabah">100% Modal Pendana</option>
+                  <option value="Musyarakah">Modal Patungan 80:20</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Rencana Penggunaan Modal *</label>
+              <textarea id="f-purpose" rows="2" required placeholder="Contoh: Beli mesin penggoreng vakum & stok kedelai tempe" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 outline-none focus:ring-2 focus:ring-[#1D4ED8]"></textarea>
+            </div>
+          </div>
+
+          <!-- Kelompok 3: Rekening Tujuan Pencairan Modal UMKM (Wajib) -->
+          <div class="bg-[#F0F7FF] border border-blue-200 rounded-2xl p-5 space-y-4">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="font-display font-bold text-base text-[#0F172A] flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-[#0284C7] text-white text-xs flex items-center justify-center">3</span>
+                <span>Rekening Tujuan Pencairan Modal UMKM (Wajib)</span>
+              </h3>
+              <span class="text-[11px] font-bold bg-white text-[#1D4ED8] px-2.5 py-0.5 rounded-full border border-blue-200">Privasi UU PDP</span>
+            </div>
+            <p class="text-xs text-slate-600">
+              Nomor rekening hanya tampil tersamarkan (contoh: **** 4821) di halaman publik dan digunakan untuk menyalurkan modal dari VA Escrow mitra OJK.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Pilihan Bank *</label>
+                <select id="f-bank-name" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 bg-white outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+                  <option value="Bank Syariah Indonesia (BSI)">Bank Syariah Indonesia (BSI)</option>
+                  <option value="Bank Muamalat">Bank Muamalat</option>
+                  <option value="BCA Syariah">BCA Syariah</option>
+                  <option value="BRI">BRI</option>
+                  <option value="Mandiri">Mandiri</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Nomor Rekening UMKM *</label>
+                <input type="text" id="f-bank-number" required pattern="[0-9]{6,16}" placeholder="Contoh: 7148294821" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 bg-white font-mono outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">Nama Pemilik Rekening *</label>
+                <input type="text" id="f-bank-holder" required placeholder="Harus sama dengan nama pemilik" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 bg-white outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-[#1D4ED8] hover:bg-blue-800 text-white font-bold text-base shadow-md shadow-blue-600/20 transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Kirim Pengajuan & Rekening untuk Diverifikasi</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: CEK & SETUJUI PENGAJUAN (VERIFIKATOR ADMIN)                    -->
+    <!-- ===================================================================== -->
+    <section id="page-cek-pengajuan" class="hidden py-10 px-4 sm:px-6 max-w-5xl mx-auto space-y-6">
+      <div class="bg-white rounded-2xl border border-blue-200 p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-[#1D4ED8] bg-blue-50 px-3 py-1 rounded-full">Verifikator Admin & Kepatuhan Rekening</span>
+          <h2 class="font-display text-2xl font-bold text-[#0F172A] mt-2">Cek & Setujui Pengajuan UMKM</h2>
+          <p class="text-slate-600 text-sm">Pastikan identitas pemilik usaha, rencana belanja, dan kecocokan nama rekening bank sudah valid sebelum ditayangkan.</p>
+        </div>
+        <button onclick="switchPage('ajukan-modal')" class="self-start sm:self-auto px-4 py-2.5 rounded-xl bg-blue-50 hover:bg-blue-100 text-[#1D4ED8] font-bold text-xs transition shrink-0">
+          <i class="fa-solid fa-plus mr-1"></i> Simulasi Ajukan UMKM Baru
+        </button>
+      </div>
+
+      <div id="admin-review-list" class="space-y-4">
+        <!-- Diisi otomatis oleh JavaScript -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: IKUT PATUNGAN MODAL & PENYALURAN REKENING                      -->
+  <!-- ======================================================================= -->
+  <div id="fund-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
+    <div class="max-w-xl mx-auto bg-white rounded-2xl shadow-2xl border border-blue-100 overflow-hidden my-6">
+      <div class="bg-[#1D4ED8] text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span id="fm-scheme" class="text-[11px] font-bold bg-sky-300 text-[#0F172A] px-2.5 py-0.5 rounded-md">100% Modal Pendana</span>
+          <h3 id="fm-title" class="font-display font-bold text-lg mt-1">Nama Usaha</h3>
+        </div>
+        <button onclick="closeFundModal()" class="text-blue-200 hover:text-white p-1.5">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-5 text-sm">
+        <!-- Info Rekening Tujuan Pencairan UMKM -->
+        <div class="bg-[#F0F7FF] border border-blue-200 rounded-xl p-3.5 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-lg bg-[#1D4ED8] text-white flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-building-columns"></i>
+            </div>
+            <div class="text-xs">
+              <span class="text-slate-500 block">Rekening Tujuan Pencairan UMKM:</span>
+              <strong id="fm-target-bank" class="text-[#0F172A] text-sm">Bank Syariah Indonesia (BSI) - **** 4821 a.n. Siti Aminah</strong>
+            </div>
+          </div>
+          <span class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full shrink-0">
+            <i class="fa-solid fa-circle-check mr-1"></i>Terverifikasi
+          </span>
+        </div>
+
+        <!-- Visual 3 Langkah Alur Rekening Penyaluran -->
+        <div class="border border-slate-200 rounded-xl p-4 space-y-2.5 bg-slate-50/70">
+          <p class="font-bold text-xs uppercase tracking-wider text-[#1D4ED8]">Alur Rekening Penyaluran Dana (Aman & Resmi OJK)</p>
+          <div class="space-y-2 text-xs text-slate-700">
+            <div class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-[#1D4ED8] text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">1</span>
+              <p>Pendana transfer ke <strong>Virtual Account Escrow Mitra LPBBTI Berizin OJK</strong> (<span id="fm-va-number" class="font-mono font-bold text-[#1D4ED8]">VA BSI 8801-0029-4821</span> a.n. Escrow Mitra RakyatFund).</p>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-[#0284C7] text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">2</span>
+              <p>Setelah target 100% terpenuhi, dana diteruskan otomatis ke <strong>Rekening UMKM Terverifikasi</strong> (<span id="fm-target-bank-short" class="font-semibold">BSI - **** 4821</span>).</p>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <span class="w-5 h-5 rounded-full bg-slate-700 text-white font-bold text-[11px] flex items-center justify-center shrink-0 mt-0.5">3</span>
+              <p>UMKM mengonfirmasi penerimaan dana 100% & mengunggah foto nota belanja modal.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pilihan Nominal Patungan Cepat -->
+        <div>
+          <div class="flex justify-between items-center mb-2">
+            <label class="font-bold text-slate-800">Pilih Nominal Patungan (Rp)</label>
+            <span id="fm-remaining-text" class="text-xs font-bold text-[#1D4ED8]">Sisa kebutuhan: Rp 1.500.000</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 mb-2.5">
+            <button type="button" onclick="setQuickAmount(500000)" class="py-2 px-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#1D4ED8] font-bold text-xs transition">
+              Rp 500.000
+            </button>
+            <button type="button" onclick="setQuickAmount(1000000)" class="py-2 px-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#1D4ED8] font-bold text-xs transition">
+              Rp 1.000.000
+            </button>
+            <button type="button" onclick="setQuickAmount(2500000)" class="py-2 px-2 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-[#1D4ED8] font-bold text-xs transition">
+              Rp 2.500.000
+            </button>
+          </div>
+          <input type="number" id="fm-amount-input" min="100000" step="100000" value="1000000" class="w-full rounded-xl border border-slate-300 px-4 py-2.5 text-base font-extrabold text-[#1D4ED8] outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+        </div>
+
+        <!-- Checkbox Persetujuan Wajib -->
+        <label class="flex items-start gap-2.5 p-3.5 rounded-xl bg-amber-50 border border-amber-200 cursor-pointer text-xs font-semibold text-slate-800">
+          <input type="checkbox" id="fm-risk-checkbox" onchange="toggleConfirmFundBtn()" class="mt-0.5 rounded text-[#1D4ED8]">
+          <span>Saya paham bahwa usaha memiliki risiko rugi dan pembagian hasil mengikuti keuntungan nyata (bukan bunga tetap).</span>
+        </label>
+
+        <button id="fm-confirm-btn" disabled onclick="confirmFundingAction()" class="w-full py-3.5 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm cursor-not-allowed transition">
+          Centang Kotak di Atas untuk Transfer ke VA Escrow
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: LIHAT BELANJA, BUKTI REKENING & LAPORAN                        -->
+  <!-- ======================================================================= -->
+  <div id="report-modal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm overflow-y-auto p-4 sm:p-6">
+    <div class="max-w-2xl mx-auto bg-white rounded-2xl shadow-2xl border border-blue-100 overflow-hidden my-6">
+      <div class="bg-[#0F172A] text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">Transparansi Rekening, Belanja & Laporan</span>
+          <h3 id="rm-title" class="font-display font-bold text-lg sm:text-xl">Nama Usaha</h3>
+        </div>
+        <button onclick="closeReportModal()" class="text-slate-400 hover:text-white p-1.5">
+          <i class="fa-solid fa-xmark text-xl"></i>
+        </button>
+      </div>
+
+      <div class="p-6 space-y-6 max-h-[82vh] overflow-y-auto">
+        <!-- BAGIAN A: STATUS REKENING & BUKTI PENYALURAN DANA KE UMKM -->
+        <div class="bg-[#F0F7FF] border border-blue-200 rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-display font-bold text-sm sm:text-base text-[#0F172A] flex items-center gap-2">
+              <i class="fa-solid fa-building-columns text-[#1D4ED8]"></i>
+              <span>A. Status Rekening & Bukti Penyaluran Dana ke UMKM</span>
+            </h4>
+            <span id="rm-ekyc-badge" class="text-[11px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">
+              <i class="fa-solid fa-shield-check mr-1"></i>e-KYC Rekening Valid
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-white p-3.5 rounded-xl border border-blue-100">
+            <div>
+              <span class="text-slate-500 block">Bank & Nomor Rekening (Tersamarkan)</span>
+              <strong id="rm-bank-info" class="text-slate-900 text-sm">Bank Syariah Indonesia (BSI) - **** 4821</strong>
+            </div>
+            <div>
+              <span class="text-slate-500 block">Nama Pemilik Rekening</span>
+              <strong id="rm-bank-holder" class="text-slate-900 text-sm">Siti Aminah</strong>
+            </div>
+            <div>
+              <span class="text-slate-500 block">Status Penerimaan Dana</span>
+              <strong id="rm-disburse-status" class="text-[#1D4ED8]">Menunggu sisa 15% sebelum dicairkan</strong>
+            </div>
+            <div>
+              <span class="text-slate-500 block">Nomor Referensi Transfer Escrow</span>
+              <strong id="rm-transfer-ref" class="font-mono text-slate-700">-</strong>
+            </div>
+          </div>
+
+          <!-- Tombol Simulasi Konfirmasi Penerimaan Dana oleh UMKM (muncul jika dana 100% tapi belum dikonfirmasi) -->
+          <div id="rm-confirm-box" class="hidden pt-1">
+            <button id="rm-confirm-receive-btn" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition flex items-center justify-center gap-2 shadow-sm">
+              <i class="fa-solid fa-check-double"></i>
+              <span>Simulasikan: UMKM Konfirmasi Dana Diterima 100% di Rekening</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- BAGIAN B: RINCIAN PENGGUNAAN MODAL (RENCANA BELANJA VS REALISASI) -->
+        <div>
+          <h4 class="font-display font-bold text-sm sm:text-base text-[#0F172A] mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-receipt text-[#1D4ED8]"></i>
+            <span>B. Rincian Penggunaan Modal (Rencana Belanja vs Nota)</span>
+          </h4>
+          <div class="border border-slate-200 rounded-xl overflow-hidden text-xs sm:text-sm">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-blue-50 text-[#0F172A]">
+                <tr>
+                  <th class="p-3">Rencana Belanja Modal</th>
+                  <th class="p-3 text-right">Anggaran</th>
+                  <th class="p-3 text-center">Status Realisasi & Nota</th>
+                </tr>
+              </thead>
+              <tbody id="rm-shopping-table" class="divide-y divide-slate-100">
+                <!-- Diisi otomatis oleh JavaScript -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- BAGIAN C: GRAFIK LAPORAN KEUANGAN 3 BULAN TERAKHIR -->
+        <div>
+          <h4 class="font-display font-bold text-sm sm:text-base text-[#0F172A] mb-2 flex items-center gap-2">
+            <i class="fa-solid fa-chart-column text-[#0284C7]"></i>
+            <span>C. Laporan Keuangan 3 Bulan Terakhir</span>
+          </h4>
+
+          <div id="rm-latest-metrics" class="grid grid-cols-3 gap-3 mb-4">
+            <!-- Diisi otomatis oleh JavaScript -->
+          </div>
+
+          <div class="bg-[#F0F7FF] p-4 rounded-xl border border-blue-100">
+            <div class="h-56 relative">
+              <canvas id="reportBarChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-[#0F172A] text-slate-300 text-xs py-6 px-4 sm:px-6 border-t border-slate-800 mt-auto">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div class="flex items-center gap-2 font-display font-bold text-white text-sm">
+        <i class="fa-solid fa-hand-holding-heart text-sky-400"></i>
+        <span>RakyatFund Syariah</span>
+      </div>
+      <p class="text-slate-400 leading-relaxed max-w-3xl">
+        <strong>Catatan Prototype:</strong> Aplikasi ini adalah simulasi akademik. Tidak memproses transfer uang riil. Penyaluran dana pada layanan nyata dijalankan melalui Virtual Account Escrow penyelenggara LPBBTI syariah berizin OJK (POJK 40/2024) dan nomor rekening disamarkan sesuai UU PDP No. 27 Tahun 2022.
+      </p>
+    </div>
+  </footer>
+
+  <!-- JAVASCRIPT -->
+  <script>
+    // DATA AWAL 3 USAHA UMKM + 1 ANTREAN VERIFIKASI ADMIN
+    const DEFAULT_BUSINESSES = [
+      {
+        id: 'u1',
+        name: 'Warung Makan Bu Siti',
+        location: 'Pekalongan',
+        owner: 'Siti Aminah',
+        category: 'Kuliner & Sembako',
+        target: 10000000,
+        collected: 8500000,
+        tenor: 6,
+        ratioInv: 60,
+        ratioUmkm: 40,
+        scheme: 'Mudharabah',
+        purpose: 'Beli kulkas showcase & stok bahan baku dapur.',
+        bankName: 'Bank Syariah Indonesia (BSI)',
+        bankShort: 'BSI',
+        accountLast4: '4821',
+        accountHolder: 'Siti Aminah',
+        vaNumber: 'VA BSI 8801-0029-4821',
+        disbursed: false,
+        umkmConfirmed: false,
+        transferRef: '',
+        status: 'approved',
+        shopping: [
+          { item: 'Kulkas Showcase 1 Pintu', cost: 4500000, verified: true },
+          { item: 'Stok Beras, Ayam & Bumbu Dapur', cost: 4000000, verified: true },
+          { item: 'Peralatan Masak Tambahan', cost: 1500000, verified: false }
+        ],
+        reportMonths: ['Bulan 1', 'Bulan 2', 'Bulan 3'],
+        omzet: [14000000, 16500000, 19000000],
+        biaya: [9800000, 11200000, 12600000],
+        untung: [4200000, 5300000, 6400000]
+      },
+      {
+        id: 'u2',
+        name: 'Konveksi Batik Mas Budi',
+        location: 'Pekalongan',
+        owner: 'Budi Santoso',
+        category: 'Produksi & Kerajinan',
+        target: 15000000,
+        collected: 15000000,
+        tenor: 9,
+        ratioInv: 50,
+        ratioUmkm: 50,
+        scheme: 'Musyarakah',
+        purpose: 'Tambah 2 mesin jahit obras & kain katun prima.',
+        bankName: 'Bank Muamalat',
+        bankShort: 'Bank Muamalat',
+        accountLast4: '9104',
+        accountHolder: 'Budi Santoso',
+        vaNumber: 'VA Muamalat 8802-0041-9104',
+        disbursed: true,
+        umkmConfirmed: true,
+        transferRef: 'TRF-20261129-8821',
+        status: 'approved',
+        shopping: [
+          { item: '2 Unit Mesin Jahit Obras', cost: 7500000, verified: true },
+          { item: 'Kain Katun Prima & Pewarna Batik', cost: 7500000, verified: true }
+        ],
+        reportMonths: ['Bulan 1', 'Bulan 2', 'Bulan 3'],
+        omzet: [21000000, 24500000, 28000000],
+        biaya: [15000000, 17000000, 19000000],
+        untung: [6000000, 7500000, 9000000]
+      },
+      {
+        id: 'u3',
+        name: 'Toko Sembako Berkah Jaya',
+        location: 'Kajen',
+        owner: 'Ahmad Fauzi',
+        category: 'Kuliner & Sembako',
+        target: 8000000,
+        collected: 4800000,
+        tenor: 4,
+        ratioInv: 55,
+        ratioUmkm: 45,
+        scheme: 'Mudharabah',
+        purpose: 'Tambah stok beras premium, minyak goreng & gula.',
+        bankName: 'Bank Syariah Indonesia (BSI)',
+        bankShort: 'BSI',
+        accountLast4: '3319',
+        accountHolder: 'Ahmad Fauzi',
+        vaNumber: 'VA BSI 8801-0077-3319',
+        disbursed: false,
+        umkmConfirmed: false,
+        transferRef: '',
+        status: 'approved',
+        shopping: [
+          { item: 'Stok Beras Premium 25 Karung', cost: 4800000, verified: true },
+          { item: 'Minyak Goreng Kemasan & Gula Pasir', cost: 3200000, verified: false }
+        ],
+        reportMonths: ['Bulan 1', 'Bulan 2', 'Bulan 3'],
+        omzet: [18500000, 21000000, 23800000],
+        biaya: [14800000, 16600000, 18500000],
+        untung: [3700000, 4400000, 5300000]
+      },
+      {
+        id: 'u4',
+        name: 'Kerajinan Enceng Gondok "Asri"',
+        location: 'Kajen, Pekalongan',
+        owner: 'Ratna Dewi',
+        category: 'Produksi & Kerajinan',
+        target: 6000000,
+        collected: 0,
+        tenor: 6,
+        ratioInv: 60,
+        ratioUmkm: 40,
+        scheme: 'Mudharabah',
+        purpose: 'Beli bahan anyaman kering, pernis ramah lingkungan & mesin amplas.',
+        bankName: 'BCA Syariah',
+        bankShort: 'BCA Syariah',
+        accountLast4: '7742',
+        accountHolder: 'Ratna Dewi',
+        vaNumber: 'VA BCA Syariah 8803-0015-7742',
+        disbursed: false,
+        umkmConfirmed: false,
+        transferRef: '',
+        status: 'pending',
+        shopping: [
+          { item: 'Bahan Anyaman Kering & Pernis', cost: 4000000, verified: false },
+          { item: '1 Unit Mesin Amplas Kayu', cost: 2000000, verified: false }
+        ],
+        reportMonths: ['Bulan 1', 'Bulan 2', 'Bulan 3'],
+        omzet: [8500000, 9800000, 11200000],
+        biaya: [5800000, 6500000, 7200000],
+        untung: [2700000, 3300000, 4000000]
+      }
+    ];
+
+    let appState = {
+      currentPage: 'beri-modal',
+      activeFilter: 'all',
+      businesses: [],
+      mySupports: [],
+      calcScheme: 'Mudharabah',
+      calcCondition: 'profit',
+      activeFundId: null
+    };
+
+    let reportChartInstance = null;
+
+    function rupiah(num) {
+      return 'Rp ' + Math.round(num).toLocaleString('id-ID');
+    }
+
+    function schemeBadgeText(scheme) {
+      return scheme === 'Musyarakah'
+        ? 'Modal Patungan 80:20 (Musyarakah)'
+        : '100% Modal Pendana (Mudharabah)';
+    }
+
+    function initData() {
+      try {
+        const savedBiz = localStorage.getItem('rf_v4_biz');
+        const savedSup = localStorage.getItem('rf_v4_sup');
+        appState.businesses = savedBiz ? JSON.parse(savedBiz) : JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
+        appState.mySupports = savedSup ? JSON.parse(savedSup) : [];
+      } catch (e) {
+        appState.businesses = JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
+        appState.mySupports = [];
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem('rf_v4_biz', JSON.stringify(appState.businesses));
+        localStorage.setItem('rf_v4_sup', JSON.stringify(appState.mySupports));
+      } catch (e) {}
+    }
+
+    function resetAllDemo() {
+      localStorage.removeItem('rf_v4_biz');
+      localStorage.removeItem('rf_v4_sup');
+      initData();
+      appState.activeFilter = 'all';
+      renderAll();
+      toast('Data simulasi berhasil dikembalikan ke kondisi awal.');
+    }
+
+    function toast(message) {
+      const box = document.getElementById('toast-box');
+      const item = document.createElement('div');
+      item.className = 'pointer-events-auto bg-[#0F172A] text-white border border-sky-400/50 px-4 py-3 rounded-xl shadow-xl text-xs sm:text-sm flex items-center gap-2.5';
+      item.innerHTML = `<i class="fa-solid fa-circle-check text-sky-400 text-base"></i><span>${message}</span>`;
+      box.appendChild(item);
+      setTimeout(() => item.remove(), 3800);
+    }
+
+    // NAVIGASI 3 MENU UTAMA
+    function switchPage(page) {
+      appState.currentPage = page;
+      ['beri-modal', 'ajukan-modal', 'cek-pengajuan'].forEach(p => {
+        document.getElementById(`page-${p}`).classList.toggle('hidden', p !== page);
+        const btn = document.getElementById(`menu-${p}`);
+        if (p === page) {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1D4ED8] text-white shadow-sm transition flex items-center gap-2 relative';
+        } else {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-blue-50 hover:text-[#1D4ED8] transition flex items-center gap-2 relative';
+        }
+      });
+
+      if (page === 'beri-modal') renderBeriModalPage();
+      if (page === 'cek-pengajuan') renderAdminPage();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // FILTER PENCOCOKAN USAHA
+    function setFilter(filterKey) {
+      appState.activeFilter = filterKey;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const isActive = btn.dataset.filter === filterKey;
+        btn.className = isActive
+          ? 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-[#1D4ED8] text-white shadow-sm transition'
+          : 'filter-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-blue-200 hover:bg-blue-50 transition';
+      });
+      renderBeriModalPage();
+    }
+
+    // =========================================================================
+    // RENDER TAB 1: BERI MODAL USAHA
+    // =========================================================================
+    function renderBeriModalPage() {
+      let approved = appState.businesses.filter(b => b.status === 'approved');
+      if (appState.activeFilter !== 'all') {
+        approved = approved.filter(b => b.scheme === appState.activeFilter || b.category === appState.activeFilter);
+      }
+
+      const grid = document.getElementById('umkm-cards-grid');
+
+      if (approved.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-blue-100 p-8 text-center text-slate-500 text-sm">
+            Belum ada usaha pada kategori ini. Silakan pilih filter <strong>Semua Usaha</strong>.
+          </div>
+        `;
+      } else {
+        grid.innerHTML = approved.map(b => {
+          const pct = Math.min(100, Math.round((b.collected / b.target) * 100));
+          const isFull = b.collected >= b.target;
+          const remaining = Math.max(0, b.target - b.collected);
+          const isMus = b.scheme === 'Musyarakah';
+
+          let statusDanaBadge = '';
+          if (b.disbursed) {
+            statusDanaBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200"><i class="fa-solid fa-circle-check"></i> Sudah Diterima Penuh (${b.transferRef})</span>`;
+          } else if (isFull) {
+            statusDanaBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-50 text-[#0284C7] border border-sky-200"><i class="fa-solid fa-paper-plane"></i> Terpenuhi 100% • Siap Cair</span>`;
+          } else {
+            statusDanaBadge = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200"><i class="fa-solid fa-hourglass-half"></i> Menunggu sisa ${100 - pct}% sebelum cair</span>`;
+          }
+
+          return `
+            <div class="bg-white rounded-2xl border border-blue-100 shadow-sm hover:shadow-md transition flex flex-col justify-between overflow-hidden">
+              <div class="p-5 sm:p-6 space-y-4">
+                <!-- Jenis Kerja Sama & Kategori -->
+                <div class="flex flex-wrap items-center justify-between gap-1.5">
+                  <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-50 text-[#1D4ED8]">${b.category}</span>
+                  <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${isMus ? 'bg-sky-100 text-[#0284C7]' : 'bg-indigo-50 text-indigo-700'}">
+                    ${schemeBadgeText(b.scheme)}
+                  </span>
+                </div>
+
+                <!-- Judul, Lokasi & Status Penyaluran -->
+                <div>
+                  <h3 class="font-display font-bold text-lg text-[#0F172A]">${b.name}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-location-dot text-[#1D4ED8] mr-1"></i>${b.location} • Pemilik: ${b.owner}</p>
+                  <div class="mt-2">${statusDanaBadge}</div>
+                </div>
+
+                <!-- Rekening Tujuan UMKM (Tersamarkan) -->
+                <div class="bg-[#F0F7FF] p-3 rounded-xl border border-blue-100 text-xs space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="text-slate-500 font-semibold">Rekening Tujuan Pencairan:</span>
+                    <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Terverifikasi</span>
+                  </div>
+                  <p class="font-bold text-[#0F172A]">${b.bankShort} - **** ${b.accountLast4} a.n. ${b.accountHolder}</p>
+                  <p class="text-slate-600 pt-1 border-t border-blue-100/80"><strong>Tujuan:</strong> ${b.purpose}</p>
+                </div>
+
+                <!-- Info Angka Singkat -->
+                <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                  <div>
+                    <span class="text-[10px] text-slate-500 block">Target Modal</span>
+                    <strong class="font-display text-xs text-[#0F172A]">${rupiah(b.target)}</strong>
+                  </div>
+                  <div class="border-x border-slate-200">
+                    <span class="text-[10px] text-slate-500 block">Bagi Hasil</span>
+                    <strong class="font-display text-xs text-[#1D4ED8]">${b.ratioInv}% : ${b.ratioUmkm}%</strong>
+                  </div>
+                  <div>
+                    <span class="text-[10px] text-slate-500 block">Tenor</span>
+                    <strong class="font-display text-xs text-[#0F172A]">${b.tenor} Bulan</strong>
+                  </div>
+                </div>
+
+                <!-- Progress Bar Dana Terkumpul -->
+                <div>
+                  <div class="flex justify-between text-xs mb-1.5">
+                    <span class="text-slate-600">Terkumpul: <strong>${rupiah(b.collected)}</strong></span>
+                    <span class="font-extrabold text-[#1D4ED8]">${pct}%</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-blue-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-[#1D4ED8] to-[#0284C7] rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+                  </div>
+                  <p class="text-[11px] text-slate-400 mt-1">
+                    ${isFull ? 'Target pendanaan telah terpenuhi 100%' : `Kurang ${rupiah(remaining)} lagi sebelum dicairkan ke rekening UMKM`}
+                  </p>
+                </div>
+              </div>
+
+              <!-- 2 Tombol Aksi Jelas -->
+              <div class="p-4 bg-slate-50 border-t border-slate-100 space-y-2">
+                ${isFull
+                  ? `<button disabled class="w-full py-2.5 px-4 rounded-xl bg-emerald-100 text-emerald-800 font-bold text-xs sm:text-sm cursor-default flex items-center justify-center gap-2">
+                      <i class="fa-solid fa-circle-check"></i>
+                      <span>Dana Sudah Terpenuhi 100%</span>
+                    </button>`
+                  : `<button onclick="openFundModal('${b.id}')" class="w-full py-2.5 px-4 rounded-xl bg-[#1D4ED8] hover:bg-blue-800 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+                      <i class="fa-solid fa-hand-holding-dollar"></i>
+                      <span>Ikut Patungan Modal</span>
+                    </button>`
+                }
+                <button onclick="openReportModal('${b.id}')" class="w-full py-2 px-4 rounded-xl bg-white hover:bg-blue-50 text-[#1D4ED8] border border-blue-200 font-bold text-xs transition flex items-center justify-center gap-2">
+                  <i class="fa-solid fa-file-invoice-dollar"></i>
+                  <span>Lihat Belanja, Rekening & Laporan</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderMySupports();
+    }
+
+    function renderMySupports() {
+      const total = appState.mySupports.reduce((s, item) => s + item.amount, 0);
+      document.getElementById('my-total-support').textContent = rupiah(total);
+      document.getElementById('my-count-support').textContent = `${appState.mySupports.length} Usaha UMKM didukung • 0% biaya tersembunyi`;
+
+      const section = document.getElementById('supported-section');
+      const list = document.getElementById('supported-list');
+
+      if (appState.mySupports.length === 0) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      section.classList.remove('hidden');
+      list.innerHTML = appState.mySupports.map(sup => {
+        const biz = appState.businesses.find(b => b.id === sup.businessId);
+        if (!biz) return '';
+        return `
+          <div class="p-4 rounded-xl bg-[#F0F7FF] border border-blue-200 flex items-center justify-between gap-3">
+            <div>
+              <strong class="text-sm text-[#0F172A] block">${biz.name}</strong>
+              <span class="text-xs text-slate-600">Transfer VA Escrow: <strong class="text-[#1D4ED8]">${rupiah(sup.amount)}</strong></span>
+              <span class="block text-[11px] text-slate-500 mt-0.5">Rek. Tujuan: ${biz.bankShort} - **** ${biz.accountLast4}</span>
+            </div>
+            <button onclick="openReportModal('${biz.id}')" class="px-3 py-1.5 rounded-lg bg-white border border-blue-200 text-[#1D4ED8] text-xs font-bold hover:bg-blue-50 shrink-0">
+              Cek Bukti
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // MODAL 1: IKUT PATUNGAN MODAL & PENYALURAN REKENING
+    // =========================================================================
+    function openFundModal(id) {
+      const b = appState.businesses.find(item => item.id === id);
+      if (!b) return;
+      appState.activeFundId = id;
+
+      const remaining = Math.max(100000, b.target - b.collected);
+      document.getElementById('fm-scheme').textContent = schemeBadgeText(b.scheme);
+      document.getElementById('fm-title').textContent = b.name;
+      document.getElementById('fm-target-bank').textContent = `${b.bankName} - **** ${b.accountLast4} a.n. ${b.accountHolder}`;
+      document.getElementById('fm-target-bank-short').textContent = `${b.bankShort} - **** ${b.accountLast4}`;
+      document.getElementById('fm-va-number').textContent = b.vaNumber;
+
+      document.getElementById('fm-amount-input').value = Math.min(1000000, remaining);
+      document.getElementById('fm-remaining-text').textContent = `Sisa kebutuhan: ${rupiah(remaining)}`;
+
+      const cb = document.getElementById('fm-risk-checkbox');
+      cb.checked = false;
+      toggleConfirmFundBtn();
+
+      document.getElementById('fund-modal').classList.remove('hidden');
+    }
+
+    function closeFundModal() {
+      document.getElementById('fund-modal').classList.add('hidden');
+      appState.activeFundId = null;
+    }
+
+    function setQuickAmount(val) {
+      const b = appState.businesses.find(item => item.id === appState.activeFundId);
+      const remaining = b ? Math.max(100000, b.target - b.collected) : val;
+      document.getElementById('fm-amount-input').value = Math.min(val, remaining);
+    }
+
+    function toggleConfirmFundBtn() {
+      const checked = document.getElementById('fm-risk-checkbox').checked;
+      const btn = document.getElementById('fm-confirm-btn');
+      if (checked) {
+        btn.disabled = false;
+        btn.className = 'w-full py-3.5 rounded-xl bg-[#1D4ED8] hover:bg-blue-800 text-white font-bold text-sm shadow-md cursor-pointer transition';
+        btn.textContent = 'Simulasikan Transfer ke VA Escrow';
+      } else {
+        btn.disabled = true;
+        btn.className = 'w-full py-3.5 rounded-xl bg-slate-300 text-slate-500 font-bold text-sm cursor-not-allowed transition';
+        btn.textContent = 'Centang Kotak di Atas untuk Transfer ke VA Escrow';
+      }
+    }
+
+    function confirmFundingAction() {
+      const b = appState.businesses.find(item => item.id === appState.activeFundId);
+      if (!b) return;
+      const remaining = Math.max(0, b.target - b.collected);
+      let amt = Number(document.getElementById('fm-amount-input').value) || 0;
+
+      if (amt < 100000) {
+        toast('Minimal nominal patungan simulasi adalah Rp 100.000.');
+        return;
+      }
+      if (amt > remaining) {
+        amt = remaining;
+      }
+
+      b.collected += amt;
+
+      const existing = appState.mySupports.find(s => s.businessId === b.id);
+      if (existing) {
+        existing.amount += amt;
+      } else {
+        appState.mySupports.push({ businessId: b.id, amount: amt });
+      }
+
+      // Jika target terpenuhi 100%, otomatis cairkan ke rekening UMKM!
+      if (b.collected >= b.target) {
+        b.collected = b.target;
+        b.disbursed = true;
+        b.umkmConfirmed = true;
+        b.transferRef = 'TRF-20261201-' + Math.floor(1000 + Math.random() * 9000);
+        toast(`Target 100% tercapai! Dana otomatis disalurkan ke ${b.bankShort} - **** ${b.accountLast4} (Ref: ${b.transferRef}).`);
+      } else {
+        toast(`Transfer ${rupiah(amt)} ke ${b.vaNumber} berhasil dicatat!`);
+      }
+
+      saveData();
+      closeFundModal();
+      renderBeriModalPage();
+    }
+
+    // =========================================================================
+    // MODAL 2: LIHAT BELANJA, BUKTI REKENING & LAPORAN
+    // =========================================================================
+    function openReportModal(id) {
+      const b = appState.businesses.find(item => item.id === id);
+      if (!b) return;
+
+      document.getElementById('rm-title').textContent = `${b.name} (${b.location})`;
+      document.getElementById('rm-bank-info').textContent = `${b.bankName} - **** ${b.accountLast4}`;
+      document.getElementById('rm-bank-holder').textContent = b.accountHolder;
+
+      const pct = Math.min(100, Math.round((b.collected / b.target) * 100));
+      const confirmBox = document.getElementById('rm-confirm-box');
+
+      if (b.disbursed) {
+        document.getElementById('rm-disburse-status').innerHTML = `<span class="text-emerald-700">Sudah Diterima Penuh 100% oleh UMKM</span>`;
+        document.getElementById('rm-transfer-ref').textContent = b.transferRef || 'TRF-20261201-9012';
+        confirmBox.classList.add('hidden');
+      } else if (pct >= 100) {
+        document.getElementById('rm-disburse-status').innerHTML = `<span class="text-[#0284C7]">Dana 100% Terkumpul • Menunggu Konfirmasi UMKM</span>`;
+        document.getElementById('rm-transfer-ref').textContent = 'Proses Settlement Escrow';
+        confirmBox.classList.remove('hidden');
+        document.getElementById('rm-confirm-receive-btn').onclick = () => simulateUmkmConfirmReceive(b.id);
+      } else {
+        document.getElementById('rm-disburse-status').innerHTML = `<span class="text-amber-700">Terkumpul ${pct}% • Menunggu sisa ${100 - pct}% sebelum dicairkan</span>`;
+        document.getElementById('rm-transfer-ref').textContent = 'Belum dicairkan (Dana aman di VA Escrow)';
+        confirmBox.classList.add('hidden');
+      }
+
+      // Bagian B: Rincian Penggunaan Modal
+      document.getElementById('rm-shopping-table').innerHTML = b.shopping.map(s => `
+        <tr>
+          <td class="p-3 font-medium text-slate-800">${s.item}</td>
+          <td class="p-3 text-right font-bold text-[#0F172A]">${rupiah(s.cost)}</td>
+          <td class="p-3 text-center">
+            ${s.verified
+              ? '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-[#1D4ED8]"><i class="fa-solid fa-check-circle"></i> Terealisasi • Ada Nota</span>'
+              : '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-500">Menunggu Pencairan Sisa</span>'
+            }
+          </td>
+        </tr>
+      `).join('');
+
+      // Bagian C: Grafik Laporan Keuangan 3 Bulan Terakhir
+      const lastIdx = b.omzet.length - 1;
+      document.getElementById('rm-latest-metrics').innerHTML = `
+        <div class="bg-blue-50 p-3 rounded-xl border border-blue-100 text-center">
+          <span class="text-[11px] text-slate-500 block">Pemasukan (${b.reportMonths[lastIdx]})</span>
+          <strong class="font-display text-sm sm:text-base font-extrabold text-[#1D4ED8]">${rupiah(b.omzet[lastIdx])}</strong>
+        </div>
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-center">
+          <span class="text-[11px] text-slate-500 block">Pengeluaran Usaha</span>
+          <strong class="font-display text-sm sm:text-base font-extrabold text-slate-700">${rupiah(b.biaya[lastIdx])}</strong>
+        </div>
+        <div class="bg-sky-50 p-3 rounded-xl border border-sky-200 text-center">
+          <span class="text-[11px] text-slate-500 block">Keuntungan Bersih</span>
+          <strong class="font-display text-sm sm:text-base font-extrabold text-[#0284C7]">${rupiah(b.untung[lastIdx])}</strong>
+        </div>
+      `;
+
+      document.getElementById('report-modal').classList.remove('hidden');
+
+      setTimeout(() => {
+        const ctx = document.getElementById('reportBarChart');
+        if (!ctx) return;
+        if (reportChartInstance) reportChartInstance.destroy();
+
+        reportChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: b.reportMonths,
+            datasets: [
+              { label: 'Pemasukan / Omzet', data: b.omzet, backgroundColor: '#1D4ED8', borderRadius: 6 },
+              { label: 'Pengeluaran / Biaya', data: b.biaya, backgroundColor: '#94A3B8', borderRadius: 6 },
+              { label: 'Keuntungan Bersih', data: b.untung, backgroundColor: '#0284C7', borderRadius: 6 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } },
+              tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${rupiah(c.raw)}` } }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: { callback: (v) => 'Rp ' + (v / 1000000).toFixed(0) + ' Jt', font: { size: 11 } },
+                grid: { color: '#E0F2FE' }
+              },
+              x: { grid: { display: false } }
+            }
+          }
+        });
+      }, 60);
+    }
+
+    function simulateUmkmConfirmReceive(id) {
+      const b = appState.businesses.find(item => item.id === id);
+      if (!b) return;
+      b.disbursed = true;
+      b.umkmConfirmed = true;
+      b.transferRef = 'TRF-20261201-' + Math.floor(1000 + Math.random() * 9000);
+      saveData();
+      openReportModal(id);
+      renderBeriModalPage();
+      toast(`Konfirmasi berhasil! Dana 100% tercatat masuk ke rekening ${b.accountHolder}.`);
+    }
+
+    function closeReportModal() {
+      document.getElementById('report-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // KALKULATOR PERKIRAAN UNTUNG & RUGI USAHA
+    // =========================================================================
+    function setCalcScheme(scheme) {
+      appState.calcScheme = scheme;
+      const b1 = document.getElementById('calc-btn-mudharabah');
+      const b2 = document.getElementById('calc-btn-musyarakah');
+
+      if (scheme === 'Mudharabah') {
+        b1.className = 'p-3 rounded-xl text-left text-xs font-bold border border-[#1D4ED8] bg-[#1D4ED8] text-white transition';
+        b2.className = 'p-3 rounded-xl text-left text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition';
+      } else {
+        b2.className = 'p-3 rounded-xl text-left text-xs font-bold border border-[#0284C7] bg-[#0284C7] text-white transition';
+        b1.className = 'p-3 rounded-xl text-left text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition';
+      }
+      calculateProfitLoss();
+    }
+
+    function setCalcCondition(cond) {
+      appState.calcCondition = cond;
+      const pBtn = document.getElementById('calc-cond-profit');
+      const lBtn = document.getElementById('calc-cond-loss');
+
+      if (cond === 'profit') {
+        pBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border border-[#1D4ED8] bg-blue-50 text-[#1D4ED8] transition flex items-center justify-center gap-2';
+        lBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition flex items-center justify-center gap-2';
+        document.getElementById('calc-outcome-title').textContent = '4. Perkiraan Laba Bersih Usaha';
+      } else {
+        lBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border border-rose-500 bg-rose-50 text-rose-700 transition flex items-center justify-center gap-2';
+        pBtn.className = 'py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition flex items-center justify-center gap-2';
+        document.getElementById('calc-outcome-title').textContent = '4. Perkiraan Rugi Bersih Usaha Normal';
+      }
+      calculateProfitLoss();
+    }
+
+    function calculateProfitLoss() {
+      const modal = Number(document.getElementById('calc-modal-slider').value) || 5000000;
+      const outcome = Number(document.getElementById('calc-outcome-slider').value) || 2000000;
+
+      document.getElementById('calc-modal-label').textContent = rupiah(modal);
+      document.getElementById('calc-outcome-label').textContent = rupiah(outcome);
+
+      const isMus = appState.calcScheme === 'Musyarakah';
+      const isProfit = appState.calcCondition === 'profit';
+
+      const box = document.getElementById('calc-result-box');
+      const tag = document.getElementById('calc-result-tag');
+      const badge = document.getElementById('calc-ratio-badge');
+
+      if (isProfit) {
+        box.className = 'lg:col-span-6 bg-[#F0F7FF] border-2 border-blue-200 rounded-2xl p-6 space-y-4 transition-colors';
+        tag.className = 'text-xs font-bold uppercase tracking-wider text-[#1D4ED8] bg-white px-3 py-1 rounded-full border border-blue-200';
+        tag.textContent = 'Simulasi Jika Usaha Untung';
+
+        const invRatio = isMus ? 0.50 : 0.60;
+        const umkmRatio = isMus ? 0.50 : 0.40;
+        badge.textContent = isMus ? 'Nisbah Untung 50% Pendana : 50% UMKM' : 'Nisbah Untung 60% Pendana : 40% UMKM';
+
+        const grossInv = outcome * invRatio;
+        const platformFee = grossInv * 0.01; // 1% biaya layanan transparan
+        const netInv = grossInv - platformFee;
+        const netUmkm = outcome * umkmRatio;
+
+        document.getElementById('calc-card1-label').textContent = 'Bagian Bersih untuk Kamu';
+        document.getElementById('calc-card1-val').className = 'font-display text-2xl font-extrabold text-[#1D4ED8] block mt-1';
+        document.getElementById('calc-card1-val').textContent = rupiah(netInv);
+        document.getElementById('calc-card1-sub').textContent = `Potong biaya layanan 1% (${rupiah(platformFee)})`;
+
+        document.getElementById('calc-card2-label').textContent = 'Bagian Pemilik Usaha (UMKM)';
+        document.getElementById('calc-card2-val').className = 'font-display text-2xl font-extrabold text-[#0284C7] block mt-1';
+        document.getElementById('calc-card2-val').textContent = rupiah(netUmkm);
+        document.getElementById('calc-card2-sub').textContent = `${Math.round(umkmRatio * 100)}% dari laba bersih usaha`;
+
+        document.getElementById('calc-explanation').innerHTML = `
+          <strong>Penjelasan Singkat:</strong> Keuntungan usaha sebesar <strong>${rupiah(outcome)}</strong> dibagi sesuai kesepakatan akad (${Math.round(invRatio * 100)}:${Math.round(umkmRatio * 100)}). RakyatFund hanya memotong biaya layanan teknologi 1% dari porsi bagi hasil tanpa menyentuh modal pokok Anda.
+        `;
+      } else {
+        // SKENARIO RUGI USAHA NORMAL
+        box.className = 'lg:col-span-6 bg-rose-50/70 border-2 border-rose-200 rounded-2xl p-6 space-y-4 transition-colors';
+        tag.className = 'text-xs font-bold uppercase tracking-wider text-rose-700 bg-white px-3 py-1 rounded-full border border-rose-200';
+        tag.textContent = 'Simulasi Jika Usaha Rugi Normal';
+
+        // Mudharabah: 100% kerugian finansial ditanggung pemilik modal (pendana), UMKM rugi tenaga
+        // Musyarakah 80:20: kerugian finansial dibagi sesuai porsi modal (80% pendana : 20% UMKM)
+        const lossShareInv = isMus ? 0.80 : 1.00;
+        const lossShareUmkm = isMus ? 0.20 : 0.00;
+        badge.textContent = isMus ? 'Porsi Modal 80% Pendana : 20% UMKM' : '100% Modal dari Pendana';
+
+        const invLoss = Math.min(modal, outcome * lossShareInv);
+        const umkmLoss = outcome * lossShareUmkm;
+        const remainingCapital = Math.max(0, modal - invLoss);
+
+        document.getElementById('calc-card1-label').textContent = 'Tanggungan Rugi Modal Kamu';
+        document.getElementById('calc-card1-val').className = 'font-display text-2xl font-extrabold text-rose-700 block mt-1';
+        document.getElementById('calc-card1-val').textContent = `- ${rupiah(invLoss)}`;
+        document.getElementById('calc-card1-sub').textContent = `Sisa pokok modal: ${rupiah(remainingCapital)}`;
+
+        document.getElementById('calc-card2-label').textContent = 'Tanggungan Pemilik Usaha (UMKM)';
+        document.getElementById('calc-card2-val').className = 'font-display text-2xl font-extrabold text-slate-700 block mt-1';
+        document.getElementById('calc-card2-val').textContent = isMus ? `- ${rupiah(umkmLoss)}` : 'Rugi Tenaga & Waktu';
+        document.getElementById('calc-card2-sub').textContent = isMus ? '20% sesuai porsi modal UMKM' : 'Kecuali jika terbukti curang/lalai';
+
+        document.getElementById('calc-explanation').innerHTML = isMus
+          ? `<strong>Aturan Syariah (Musyarakah):</strong> Karena modal patungan 80:20, kerugian usaha normal sebesar <strong>${rupiah(outcome)}</strong> ditanggung bersama sesuai porsi modal masing-masing. Tidak ada biaya layanan platform saat usaha merugi.`
+          : `<strong>Aturan Syariah (Mudharabah):</strong> Karena 100% modal berasal dari pendana, kerugian finansial normal ditanggung pemilik modal dan UMKM kehilangan waktu serta tenaga pengelolaan—kecuali jika terbukti UMKM melakukan kecurangan atau kelalaian.`;
+      }
+    }
+
+    // =========================================================================
+    // TAB 2: AJUKAN MODAL USAHA (FORMULIR UMKM DENGAN REKENING)
+    // =========================================================================
+    function handleSubmitProposal(e) {
+      e.preventDefault();
+      const name = document.getElementById('f-business-name').value.trim();
+      const owner = document.getElementById('f-owner-name').value.trim();
+      const category = document.getElementById('f-category').value;
+      const location = document.getElementById('f-location').value.trim();
+      const target = Number(document.getElementById('f-amount').value);
+      const tenor = Number(document.getElementById('f-tenor').value);
+      const scheme = document.getElementById('f-scheme').value;
+      const purpose = document.getElementById('f-purpose').value.trim();
+
+      const bankName = document.getElementById('f-bank-name').value;
+      const bankNumber = document.getElementById('f-bank-number').value.trim();
+      const accountHolder = document.getElementById('f-bank-holder').value.trim();
+
+      const last4 = bankNumber.slice(-4);
+      const bankShort = bankName.includes('BSI') ? 'BSI' : bankName;
+
+      const newBiz = {
+        id: 'u-' + Date.now(),
+        name,
+        location,
+        owner,
+        category,
+        target,
+        collected: 0,
+        tenor,
+        ratioInv: scheme === 'Musyarakah' ? 50 : 60,
+        ratioUmkm: scheme === 'Musyarakah' ? 50 : 40,
+        scheme,
+        purpose,
+        bankName,
+        bankShort,
+        accountLast4: last4,
+        accountHolder,
+        vaNumber: `VA ${bankShort} 8809-${Math.floor(1000 + Math.random() * 9000)}-${last4}`,
+        disbursed: false,
+        umkmConfirmed: false,
+        transferRef: '',
+        status: 'pending',
+        shopping: [
+          { item: purpose, cost: target, verified: false }
+        ],
+        reportMonths: ['Bulan 1', 'Bulan 2', 'Bulan 3'],
+        omzet: [Math.round(target * 1.3), Math.round(target * 1.5), Math.round(target * 1.75)],
+        biaya: [Math.round(target * 0.9), Math.round(target * 1.0), Math.round(target * 1.15)],
+        untung: [Math.round(target * 0.4), Math.round(target * 0.5), Math.round(target * 0.6)]
+      };
+
+      appState.businesses.unshift(newBiz);
+      saveData();
+      updatePendingBadge();
+      e.target.reset();
+
+      toast(`Pengajuan "${name}" & rekening ${bankShort} (**** ${last4}) masuk ke antrean verifikasi admin!`);
+      switchPage('cek-pengajuan');
+    }
+
+    // =========================================================================
+    // TAB 3: CEK & SETUJUI PENGAJUAN (VERIFIKATOR ADMIN)
+    // =========================================================================
+    function updatePendingBadge() {
+      const count = appState.businesses.filter(b => b.status === 'pending').length;
+      const badge = document.getElementById('pending-counter');
+      if (count > 0) {
+        badge.textContent = count;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function verifyAndApprove(id) {
+      const c1 = document.getElementById(`chk-id-${id}`)?.checked;
+      const c2 = document.getElementById(`chk-bank-${id}`)?.checked;
+      const c3 = document.getElementById(`chk-plan-${id}`)?.checked;
+
+      if (!c1 || !c2 || !c3) {
+        toast('Harap centang ketiga checklist verifikasi identitas & rekening terlebih dahulu.');
+        return;
+      }
+
+      const b = appState.businesses.find(item => item.id === id);
+      if (!b) return;
+      b.status = 'approved';
+      saveData();
+      updatePendingBadge();
+      renderAdminPage();
+      toast(`"${b.name}" lolos verifikasi & tayang di katalog dengan rekening tersamarkan (**** ${b.accountLast4})!`);
+    }
+
+    function requestRevision(id) {
+      const b = appState.businesses.find(item => item.id === id);
+      if (!b) return;
+      b.status = 'rejected';
+      saveData();
+      updatePendingBadge();
+      renderAdminPage();
+      toast(`Status "${b.name}" diubah menjadi Perlu Perbaikan.`);
+    }
+
+    function renderAdminPage() {
+      updatePendingBadge();
+      const container = document.getElementById('admin-review-list');
+
+      const statusBadge = {
+        pending: '<span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Menunggu Verifikasi Admin & Rekening</span>',
+        approved: '<span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-[#1D4ED8]">Aktif Tayang di Katalog</span>',
+        rejected: '<span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">Perlu Perbaikan Data</span>'
+      };
+
+      container.innerHTML = appState.businesses.map(b => {
+        const isPending = b.status === 'pending';
+        return `
+          <div class="bg-white rounded-2xl border ${isPending ? 'border-blue-300 shadow-md' : 'border-slate-200'} p-6 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+              <div>
+                <h3 class="font-display font-bold text-lg text-[#0F172A]">${b.name}</h3>
+                <p class="text-xs text-slate-500">Pemilik: <strong>${b.owner}</strong> • Sektor: <strong>${b.category}</strong> • Lokasi: <strong>${b.location}</strong></p>
+              </div>
+              <div>${statusBadge[b.status]}</div>
+            </div>
+
+            <!-- Ringkasan Usaha & Rekening Pencairan -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-[#F0F7FF] p-4 rounded-xl border border-blue-100 text-xs">
+              <div>
+                <span class="text-slate-500 block">Kebutuhan Modal & Tenor</span>
+                <strong class="text-sm text-[#1D4ED8]">${rupiah(b.target)} (${b.tenor} Bulan)</strong>
+                <span class="block text-slate-600 mt-0.5">${schemeBadgeText(b.scheme)}</span>
+              </div>
+              <div>
+                <span class="text-slate-500 block">Rencana Penggunaan Modal</span>
+                <strong class="text-slate-800">${b.purpose}</strong>
+              </div>
+              <div>
+                <span class="text-slate-500 block">Rekening Tujuan Pencairan UMKM</span>
+                <strong class="text-slate-900">${b.bankShort} - **** ${b.accountLast4}</strong>
+                <span class="block text-emerald-700 font-semibold mt-0.5">a.n. ${b.accountHolder}</span>
+              </div>
+            </div>
+
+            <!-- Checklist Verifikasi Admin Wajib Dicentang -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-2 text-xs font-semibold text-slate-700">
+              <p class="text-[11px] uppercase tracking-wider text-slate-500 font-bold">Checklist Verifikasi Wajib:</p>
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" id="chk-id-${b.id}" ${!isPending ? 'checked' : ''} class="rounded text-[#1D4ED8]">
+                <span>Identitas pemilik usaha (KTP) & foto tempat usaha valid</span>
+              </label>
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" id="chk-bank-${b.id}" ${!isPending ? 'checked' : ''} class="rounded text-[#1D4ED8]">
+                <span>Nama pemilik rekening bank (${b.accountHolder}) sama dengan nama pemilik UMKM (${b.owner})</span>
+              </label>
+              <label class="flex items-center gap-2.5 cursor-pointer">
+                <input type="checkbox" id="chk-plan-${b.id}" ${!isPending ? 'checked' : ''} class="rounded text-[#1D4ED8]">
+                <span>Rencana penggunaan dana masuk akal untuk usaha produktif & halal</span>
+              </label>
+            </div>
+
+            <!-- Tombol Aksi Admin -->
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <button onclick="verifyAndApprove('${b.id}')" class="px-4 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-blue-800 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-2">
+                <i class="fa-solid fa-check"></i>
+                <span>Setujui & Tayangkan ke Katalog</span>
+              </button>
+              <button onclick="requestRevision('${b.id}')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs sm:text-sm transition">
+                Minta Perbaikan
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      updatePendingBadge();
+      setFilter(appState.activeFilter);
+      setCalcScheme('Mudharabah');
+      setCalcCondition('profit');
+      renderAdminPage();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initData();
+      renderAll();
+      switchPage('beri-modal');
+    });
+  </script>
+</body>
+</html>
