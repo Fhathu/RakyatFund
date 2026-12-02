@@ -1,22 +1,313 @@
-// NAVIGASI 3 MENU UTAMA
+// =========================================================================
+// UNGGAH & PRATINJAU GAMBAR (KTP & BUKU TABUNGAN)
+// =========================================================================
+function handleFilePreview(inputEl, previewContainerId, docType) {
+  const file = inputEl.files && inputEl.files[0];
+  const container = document.getElementById(previewContainerId);
+  if (!file || !container) return;
+
+  const reader = new FileReader();
+  reader.onload = function (ev) {
+    const dataUrl = ev.target.result;
+    if (docType === 'ktp') appState.tempKtpDataUrl = dataUrl;
+    if (docType === 'bank') appState.tempBankDataUrl = dataUrl;
+
+    container.classList.remove('hidden');
+    container.innerHTML = `
+      <div class="relative rounded-lg overflow-hidden border border-emerald-300 bg-emerald-50/40 p-1.5">
+        <img src="${dataUrl}" alt="Pratinjau Dokumen" class="w-full h-28 object-cover rounded-md">
+        <span class="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700">
+          <i class="fa-solid fa-circle-check"></i> File siap diverifikasi (${file.name.slice(0, 22)})
+        </span>
+      </div>
+    `;
+  };
+  reader.readAsDataURL(file);
+}
+
+function useSampleDoc(docType) {
+  const owner = document.getElementById('f-owner-name')?.value.trim() || (appState.currentUser ? appState.currentUser.name : 'Pelaku UMKM');
+  const city = document.getElementById('f-location')?.value.trim() || 'Pekalongan';
+  const bankName = document.getElementById('f-bank-name')?.value || 'Bank Syariah Indonesia (BSI)';
+  const bankNum = document.getElementById('f-bank-number')?.value.trim() || '7148294821';
+  const last4 = bankNum.slice(-4) || '4821';
+
+  if (docType === 'ktp') {
+    const url = createSampleKtpSvg(owner, city);
+    appState.tempKtpDataUrl = url;
+    const box = document.getElementById('f-ktp-preview');
+    if (box) {
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="rounded-lg overflow-hidden border border-blue-200 bg-blue-50/40 p-1.5">
+          <img src="${url}" alt="Contoh e-KTP" class="w-full h-28 object-cover rounded-md">
+          <span class="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-[#1D4ED8]">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Contoh e-KTP a.n. ${owner} terpasang
+          </span>
+        </div>
+      `;
+    }
+  } else {
+    const url = createSampleBankBookSvg(bankName, owner, last4);
+    appState.tempBankDataUrl = url;
+    const box = document.getElementById('f-bank-preview');
+    if (box) {
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="rounded-lg overflow-hidden border border-sky-200 bg-sky-50/40 p-1.5">
+          <img src="${url}" alt="Contoh Buku Tabungan" class="w-full h-28 object-cover rounded-md">
+          <span class="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-[#0284C7]">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Contoh Sampul Buku Tabungan terpasang
+          </span>
+        </div>
+      `;
+    }
+  }
+}
+
+function renderSavedDocPreview(containerId, dataUrl, label) {
+  const box = document.getElementById(containerId);
+  if (!box) return;
+  if (!dataUrl) {
+    box.innerHTML = '';
+    return;
+  }
+  box.classList.remove('hidden');
+  box.innerHTML = `
+    <div class="rounded-lg overflow-hidden border border-emerald-200 bg-emerald-50/40 p-1.5">
+      <img src="${dataUrl}" alt="${label}" class="w-full h-28 object-cover rounded-md">
+      <span class="mt-1 inline-flex items-center gap-1 text-[10px] font-bold text-emerald-700">
+        <i class="fa-solid fa-circle-check"></i> ${label} Tersimpan
+      </span>
+    </div>
+  `;
+}
+
+// =========================================================================
+// AUTENTIKASI: TAB SWITCHER, SIGN UP (PILIH ROLE), & LOGIN
+// =========================================================================
+function switchAuthTab(tab) {
+  const btnLogin = document.getElementById('auth-tab-login');
+  const btnSignup = document.getElementById('auth-tab-signup');
+  const panelLogin = document.getElementById('auth-panel-login');
+  const panelSignup = document.getElementById('auth-panel-signup');
+
+  document.getElementById('login-error').classList.add('hidden');
+  document.getElementById('signup-error').classList.add('hidden');
+
+  if (tab === 'login') {
+    btnLogin.className = 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-[#1D4ED8] text-white shadow-sm transition';
+    btnSignup.className = 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-[#1D4ED8] transition';
+    panelLogin.classList.remove('hidden');
+    panelSignup.classList.add('hidden');
+  } else {
+    btnSignup.className = 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold bg-[#0284C7] text-white shadow-sm transition';
+    btnLogin.className = 'py-2.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-[#1D4ED8] transition';
+    panelSignup.classList.remove('hidden');
+    panelLogin.classList.add('hidden');
+    toggleSignupBorrowerDocs();
+  }
+}
+
+function toggleSignupBorrowerDocs() {
+  const roleInput = document.querySelector('input[name="signup-role"]:checked');
+  const role = roleInput ? roleInput.value : 'funder';
+  const docPanel = document.getElementById('signup-borrower-docs');
+  const ktpInput = document.getElementById('signup-ktp-file');
+  const bankInput = document.getElementById('signup-bank-file');
+
+  if (!docPanel) return;
+  if (role === 'borrower') {
+    docPanel.classList.remove('hidden');
+    if (ktpInput) ktpInput.required = true;
+    if (bankInput) bankInput.required = true;
+  } else {
+    docPanel.classList.add('hidden');
+    if (ktpInput) ktpInput.required = false;
+    if (bankInput) bankInput.required = false;
+  }
+}
+
+function handleSignupSubmit(e) {
+  e.preventDefault();
+  const roleInput = document.querySelector('input[name="signup-role"]:checked');
+  const role = roleInput ? roleInput.value : 'funder';
+  const name = document.getElementById('signup-name').value.trim();
+  const email = document.getElementById('signup-email').value.trim().toLowerCase();
+  const password = document.getElementById('signup-password').value;
+  const confirm = document.getElementById('signup-confirm').value;
+  const errBox = document.getElementById('signup-error');
+
+  if (password !== confirm) {
+    errBox.textContent = 'Konfirmasi kata sandi tidak cocok. Silakan periksa kembali.';
+    errBox.classList.remove('hidden');
+    return;
+  }
+
+  const alreadyExists = appState.users.some(u => u.email.toLowerCase() === email);
+  if (alreadyExists) {
+    errBox.textContent = 'Email ini sudah terdaftar. Silakan gunakan tab Masuk (Log In) atau pakai email lain.';
+    errBox.classList.remove('hidden');
+    return;
+  }
+
+  let ktpImg = '';
+  let bankImg = '';
+  if (role === 'borrower') {
+    ktpImg = appState.tempKtpDataUrl || createSampleKtpSvg(name, 'Pekalongan');
+    bankImg = appState.tempBankDataUrl || createSampleBankBookSvg('Bank Syariah Indonesia (BSI)', name, '4821');
+  }
+
+  const newUser = {
+    id: 'usr-' + Date.now(),
+    role: role,
+    name: name,
+    email: email,
+    password: password,
+    source: 'Registrasi Sign Up',
+    ktpImage: ktpImg,
+    bankBookImage: bankImg
+  };
+
+  appState.users.push(newUser);
+  appState.currentUser = newUser;
+  saveData();
+  sessionStorage.setItem('rf_v7_current_user', JSON.stringify(newUser));
+
+  e.target.reset();
+  document.getElementById('signup-ktp-preview').classList.add('hidden');
+  document.getElementById('signup-bank-preview').classList.add('hidden');
+  errBox.classList.add('hidden');
+  applyRoleAccess();
+  toast(`Pendaftaran berhasil! Selamat datang, ${name} (${roleLabelText(role)}).`);
+}
+
+function handleLoginSubmit(e) {
+  e.preventDefault();
+  const email = document.getElementById('login-email').value.trim().toLowerCase();
+  const password = document.getElementById('login-password').value;
+  const errBox = document.getElementById('login-error');
+
+  const foundUser = appState.users.find(
+    u => u.email.toLowerCase() === email && u.password === password
+  );
+
+  if (!foundUser) {
+    errBox.textContent = 'Email atau kata sandi salah. Jika belum punya akun, silakan klik tab "Daftar Akun (Sign Up)".';
+    errBox.classList.remove('hidden');
+    return;
+  }
+
+  errBox.classList.add('hidden');
+  appState.currentUser = foundUser;
+  sessionStorage.setItem('rf_v7_current_user', JSON.stringify(foundUser));
+  applyRoleAccess();
+  toast(`Berhasil masuk sebagai ${foundUser.name}.`);
+}
+
+function quickLogin(role) {
+  const foundUser = appState.users.find(u => u.role === role);
+  if (!foundUser) return;
+  appState.currentUser = foundUser;
+  sessionStorage.setItem('rf_v7_current_user', JSON.stringify(foundUser));
+  applyRoleAccess();
+}
+
+function logoutUser() {
+  appState.currentUser = null;
+  appState.tempKtpDataUrl = '';
+  appState.tempBankDataUrl = '';
+  sessionStorage.removeItem('rf_v7_current_user');
+  document.getElementById('app-shell').classList.add('hidden');
+  document.getElementById('login-screen').classList.remove('hidden');
+  switchAuthTab('login');
+}
+
+function applyRoleAccess() {
+  const user = appState.currentUser;
+  if (!user) {
+    document.getElementById('login-screen').classList.remove('hidden');
+    document.getElementById('app-shell').classList.add('hidden');
+    return;
+  }
+
+  document.getElementById('login-screen').classList.add('hidden');
+  document.getElementById('app-shell').classList.remove('hidden');
+
+  document.getElementById('nav-user-name').textContent = user.name;
+  const roleBadge = document.getElementById('nav-user-role-badge');
+  roleBadge.textContent = roleLabelText(user.role);
+
+  const navBar = document.getElementById('role-nav-bar');
+
+  if (user.role === 'admin') {
+    roleBadge.className = 'inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-blue-100 text-[#1D4ED8]';
+    navBar.innerHTML = `
+      <button id="menu-cek-pengajuan" onclick="switchPage('cek-pengajuan')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1D4ED8] text-white shadow-sm transition flex items-center gap-2">
+        <i class="fa-solid fa-user-shield"></i>
+        <span>Dashboard Administrator (Peminta & Pemberi Modal)</span>
+      </button>
+    `;
+    switchPage('cek-pengajuan');
+    switchAdminSubTab('peminta');
+  } else if (user.role === 'funder') {
+    roleBadge.className = 'inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800';
+    navBar.innerHTML = `
+      <button id="menu-beri-modal" onclick="switchPage('beri-modal')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1D4ED8] text-white shadow-sm transition flex items-center gap-2">
+        <i class="fa-solid fa-hand-holding-dollar"></i>
+        <span>Katalog & Portofolio Pemberi Modal</span>
+      </button>
+    `;
+    setFilter(appState.activeFilter);
+    setCalcScheme('Mudharabah');
+    setCalcCondition('profit');
+    switchPage('beri-modal');
+  } else if (user.role === 'borrower') {
+    roleBadge.className = 'inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800';
+    navBar.innerHTML = `
+      <button id="menu-ajukan-modal" onclick="switchPage('ajukan-modal')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1D4ED8] text-white shadow-sm transition flex items-center gap-2">
+        <i class="fa-solid fa-store"></i>
+        <span>Formulir & Status Peminta Modal (UMKM)</span>
+      </button>
+    `;
+
+    const ownerInput = document.getElementById('f-owner-name');
+    const holderInput = document.getElementById('f-bank-holder');
+    if (ownerInput && !ownerInput.value) ownerInput.value = user.name;
+    if (holderInput && !holderInput.value) holderInput.value = user.name;
+
+    // Muat otomatis foto KTP & Buku Tabungan yang sudah diunggah saat Sign Up
+    const preloadedBadge = document.getElementById('form-preloaded-doc-badge');
+    if (user.ktpImage || user.bankBookImage) {
+      appState.tempKtpDataUrl = user.ktpImage || '';
+      appState.tempBankDataUrl = user.bankBookImage || '';
+      if (preloadedBadge) preloadedBadge.classList.remove('hidden');
+      renderSavedDocPreview('f-ktp-preview', user.ktpImage, 'Foto e-KTP');
+      renderSavedDocPreview('f-bank-preview', user.bankBookImage, 'Sampul Buku Tabungan');
+    } else {
+      if (preloadedBadge) preloadedBadge.classList.add('hidden');
+    }
+
+    switchPage('ajukan-modal');
+  }
+}
+
 function switchPage(page) {
   appState.currentPage = page;
   ['beri-modal', 'ajukan-modal', 'cek-pengajuan'].forEach(p => {
-    document.getElementById(`page-${p}`).classList.toggle('hidden', p !== page);
-    const btn = document.getElementById(`menu-${p}`);
-    if (p === page) {
-      btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-[#1D4ED8] text-white shadow-sm transition flex items-center gap-2 relative';
-    } else {
-      btn.className = 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-blue-50 hover:text-[#1D4ED8] transition flex items-center gap-2 relative';
-    }
+    const el = document.getElementById(`page-${p}`);
+    if (el) el.classList.toggle('hidden', p !== page);
   });
 
   if (page === 'beri-modal') renderBeriModalPage();
+  if (page === 'ajukan-modal') renderBorrowerStatusList();
   if (page === 'cek-pengajuan') renderAdminPage();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-// FILTER PENCOCOKAN USAHA
+// =========================================================================
+// HALAMAN USER PEMBERI MODAL (FUNDER)
+// =========================================================================
 function setFilter(filterKey) {
   appState.activeFilter = filterKey;
   document.querySelectorAll('.filter-btn').forEach(btn => {
@@ -28,9 +319,6 @@ function setFilter(filterKey) {
   renderBeriModalPage();
 }
 
-// =========================================================================
-// RENDER TAB 1: BERI MODAL USAHA
-// =========================================================================
 function renderBeriModalPage() {
   let approved = appState.businesses.filter(b => b.status === 'approved');
   if (appState.activeFilter !== 'all') {
@@ -64,7 +352,6 @@ function renderBeriModalPage() {
       return `
         <div class="bg-white rounded-2xl border border-blue-100 shadow-sm hover:shadow-md transition flex flex-col justify-between overflow-hidden">
           <div class="p-5 sm:p-6 space-y-4">
-            <!-- Jenis Kerja Sama & Kategori -->
             <div class="flex flex-wrap items-center justify-between gap-1.5">
               <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-50 text-[#1D4ED8]">${b.category}</span>
               <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${isMus ? 'bg-sky-100 text-[#0284C7]' : 'bg-indigo-50 text-indigo-700'}">
@@ -72,24 +359,21 @@ function renderBeriModalPage() {
               </span>
             </div>
 
-            <!-- Judul, Lokasi & Status Penyaluran -->
             <div>
               <h3 class="font-display font-bold text-lg text-[#0F172A]">${b.name}</h3>
               <p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-location-dot text-[#1D4ED8] mr-1"></i>${b.location} • Pemilik: ${b.owner}</p>
               <div class="mt-2">${statusDanaBadge}</div>
             </div>
 
-            <!-- Rekening Tujuan UMKM (Tersamarkan) -->
             <div class="bg-[#F0F7FF] p-3 rounded-xl border border-blue-100 text-xs space-y-1">
               <div class="flex items-center justify-between">
                 <span class="text-slate-500 font-semibold">Rekening Tujuan Pencairan:</span>
-                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Terverifikasi</span>
+                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">e-KYC & Buku Tabungan Valid</span>
               </div>
               <p class="font-bold text-[#0F172A]">${b.bankShort} - **** ${b.accountLast4} a.n. ${b.accountHolder}</p>
               <p class="text-slate-600 pt-1 border-t border-blue-100/80"><strong>Tujuan:</strong> ${b.purpose}</p>
             </div>
 
-            <!-- Info Angka Singkat -->
             <div class="grid grid-cols-3 gap-2 text-center bg-slate-50 p-2.5 rounded-xl border border-slate-100">
               <div>
                 <span class="text-[10px] text-slate-500 block">Target Modal</span>
@@ -105,7 +389,6 @@ function renderBeriModalPage() {
               </div>
             </div>
 
-            <!-- Progress Bar Dana Terkumpul -->
             <div>
               <div class="flex justify-between text-xs mb-1.5">
                 <span class="text-slate-600">Terkumpul: <strong>${rupiah(b.collected)}</strong></span>
@@ -120,7 +403,6 @@ function renderBeriModalPage() {
             </div>
           </div>
 
-          <!-- 2 Tombol Aksi Jelas -->
           <div class="p-4 bg-slate-50 border-t border-slate-100 space-y-2">
             ${isFull
               ? `<button disabled class="w-full py-2.5 px-4 rounded-xl bg-emerald-100 text-emerald-800 font-bold text-xs sm:text-sm cursor-default flex items-center justify-center gap-2">
@@ -146,27 +428,37 @@ function renderBeriModalPage() {
 }
 
 function renderMySupports() {
-  const total = appState.mySupports.reduce((s, item) => s + item.amount, 0);
+  const userEmail = appState.currentUser ? appState.currentUser.email : '';
+  const myLogs = appState.funderLogs.filter(l => l.funderEmail.toLowerCase() === userEmail.toLowerCase());
+
+  const grouped = {};
+  myLogs.forEach(item => {
+    grouped[item.businessId] = (grouped[item.businessId] || 0) + item.amount;
+  });
+
+  const entries = Object.entries(grouped);
+  const total = entries.reduce((sum, [, amt]) => sum + amt, 0);
+
   document.getElementById('my-total-support').textContent = rupiah(total);
-  document.getElementById('my-count-support').textContent = `${appState.mySupports.length} Usaha UMKM didukung • 0% biaya tersembunyi`;
+  document.getElementById('my-count-support').textContent = `${entries.length} Usaha UMKM didukung • 0% biaya tersembunyi`;
 
   const section = document.getElementById('supported-section');
   const list = document.getElementById('supported-list');
 
-  if (appState.mySupports.length === 0) {
+  if (entries.length === 0) {
     section.classList.add('hidden');
     return;
   }
 
   section.classList.remove('hidden');
-  list.innerHTML = appState.mySupports.map(sup => {
-    const biz = appState.businesses.find(b => b.id === sup.businessId);
+  list.innerHTML = entries.map(([bizId, amount]) => {
+    const biz = appState.businesses.find(b => b.id === bizId);
     if (!biz) return '';
     return `
       <div class="p-4 rounded-xl bg-[#F0F7FF] border border-blue-200 flex items-center justify-between gap-3">
         <div>
           <strong class="text-sm text-[#0F172A] block">${biz.name}</strong>
-          <span class="text-xs text-slate-600">Transfer VA Escrow: <strong class="text-[#1D4ED8]">${rupiah(sup.amount)}</strong></span>
+          <span class="text-xs text-slate-600">Transfer VA Escrow: <strong class="text-[#1D4ED8]">${rupiah(amount)}</strong></span>
           <span class="block text-[11px] text-slate-500 mt-0.5">Rek. Tujuan: ${biz.bankShort} - **** ${biz.accountLast4}</span>
         </div>
         <button onclick="openReportModal('${biz.id}')" class="px-3 py-1.5 rounded-lg bg-white border border-blue-200 text-[#1D4ED8] text-xs font-bold hover:bg-blue-50 shrink-0">
@@ -178,7 +470,7 @@ function renderMySupports() {
 }
 
 // =========================================================================
-// MODAL 1: IKUT PATUNGAN MODAL & PENYALURAN REKENING
+// MODAL 1: IKUT PATUNGAN MODAL
 // =========================================================================
 function openFundModal(id) {
   const b = appState.businesses.find(item => item.id === id);
@@ -243,19 +535,22 @@ function confirmFundingAction() {
 
   b.collected += amt;
 
-  const existing = appState.mySupports.find(s => s.businessId === b.id);
-  if (existing) {
-    existing.amount += amt;
-  } else {
-    appState.mySupports.push({ businessId: b.id, amount: amt });
-  }
+  const user = appState.currentUser;
+  const nowStr = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  appState.funderLogs.unshift({
+    id: 'tx-' + Date.now(),
+    funderName: user.name,
+    funderEmail: user.email,
+    businessId: b.id,
+    amount: amt,
+    date: nowStr
+  });
 
-  // Jika target terpenuhi 100%, otomatis cairkan ke rekening UMKM!
   if (b.collected >= b.target) {
     b.collected = b.target;
     b.disbursed = true;
     b.umkmConfirmed = true;
-    b.transferRef = 'TRF-20261201-' + Math.floor(1000 + Math.random() * 9000);
+    b.transferRef = 'TRF-20261202-' + Math.floor(1000 + Math.random() * 9000);
     toast(`Target 100% tercapai! Dana otomatis disalurkan ke ${b.bankShort} - **** ${b.accountLast4} (Ref: ${b.transferRef}).`);
   } else {
     toast(`Transfer ${rupiah(amt)} ke ${b.vaNumber} berhasil dicatat!`);
@@ -282,7 +577,7 @@ function openReportModal(id) {
 
   if (b.disbursed) {
     document.getElementById('rm-disburse-status').innerHTML = `<span class="text-emerald-700">Sudah Diterima Penuh 100% oleh UMKM</span>`;
-    document.getElementById('rm-transfer-ref').textContent = b.transferRef || 'TRF-20261201-9012';
+    document.getElementById('rm-transfer-ref').textContent = b.transferRef || 'TRF-20261202-9012';
     confirmBox.classList.add('hidden');
   } else if (pct >= 100) {
     document.getElementById('rm-disburse-status').innerHTML = `<span class="text-[#0284C7]">Dana 100% Terkumpul • Menunggu Konfirmasi UMKM</span>`;
@@ -295,7 +590,6 @@ function openReportModal(id) {
     confirmBox.classList.add('hidden');
   }
 
-  // Bagian B: Rincian Penggunaan Modal
   document.getElementById('rm-shopping-table').innerHTML = b.shopping.map(s => `
     <tr>
       <td class="p-3 font-medium text-slate-800">${s.item}</td>
@@ -309,7 +603,6 @@ function openReportModal(id) {
     </tr>
   `).join('');
 
-  // Bagian C: Grafik Laporan Keuangan 3 Bulan Terakhir
   const lastIdx = b.omzet.length - 1;
   document.getElementById('rm-latest-metrics').innerHTML = `
     <div class="bg-blue-50 p-3 rounded-xl border border-blue-100 text-center">
@@ -368,10 +661,11 @@ function simulateUmkmConfirmReceive(id) {
   if (!b) return;
   b.disbursed = true;
   b.umkmConfirmed = true;
-  b.transferRef = 'TRF-20261201-' + Math.floor(1000 + Math.random() * 9000);
+  b.transferRef = 'TRF-20261202-' + Math.floor(1000 + Math.random() * 9000);
   saveData();
   openReportModal(id);
-  renderBeriModalPage();
+  if (appState.currentPage === 'beri-modal') renderBeriModalPage();
+  if (appState.currentPage === 'ajukan-modal') renderBorrowerStatusList();
   toast(`Konfirmasi berhasil! Dana 100% tercatat masuk ke rekening ${b.accountHolder}.`);
 }
 
@@ -380,7 +674,52 @@ function closeReportModal() {
 }
 
 // =========================================================================
-// KALKULATOR PERKIRAAN UNTUNG & RUGI USAHA
+// MODAL 3: PRATINJAU BERKAS VERIFIKASI e-KYC (KTP & BUKU TABUNGAN)
+// =========================================================================
+function openKycModal(bizId) {
+  const b = appState.businesses.find(item => item.id === bizId);
+  if (!b) return;
+
+  document.getElementById('km-title').textContent = `Berkas e-KYC: ${b.name}`;
+  document.getElementById('km-meta').innerHTML = `
+    <div><span class="text-slate-500">Pemilik UMKM:</span> <strong class="text-[#0F172A]">${b.owner}</strong></div>
+    <div><span class="text-slate-500">Rekening Bank:</span> <strong class="text-[#1D4ED8]">${b.bankName} - **** ${b.accountLast4} (a.n. ${b.accountHolder})</strong></div>
+  `;
+
+  const ktpUrl = b.ktpImage || createSampleKtpSvg(b.owner, b.location);
+  const bankUrl = b.bankBookImage || createSampleBankBookSvg(b.bankName, b.accountHolder, b.accountLast4);
+
+  document.getElementById('km-ktp-box').innerHTML = `<img src="${ktpUrl}" alt="Foto e-KTP" class="w-full h-auto object-contain">`;
+  document.getElementById('km-bank-box').innerHTML = `<img src="${bankUrl}" alt="Foto Buku Tabungan" class="w-full h-auto object-contain">`;
+
+  document.getElementById('kyc-modal').classList.remove('hidden');
+}
+
+function openUserKycModal(userId) {
+  const u = appState.users.find(item => item.id === userId);
+  if (!u) return;
+
+  document.getElementById('km-title').textContent = `Berkas e-KYC Akun: ${u.name}`;
+  document.getElementById('km-meta').innerHTML = `
+    <div><span class="text-slate-500">Nama Akun:</span> <strong class="text-[#0F172A]">${u.name}</strong></div>
+    <div><span class="text-slate-500">Email:</span> <strong class="text-[#1D4ED8]">${u.email}</strong></div>
+  `;
+
+  const ktpUrl = u.ktpImage || createSampleKtpSvg(u.name, 'Pekalongan');
+  const bankUrl = u.bankBookImage || createSampleBankBookSvg('Bank Syariah Indonesia (BSI)', u.name, '4821');
+
+  document.getElementById('km-ktp-box').innerHTML = `<img src="${ktpUrl}" alt="Foto e-KTP" class="w-full h-auto object-contain">`;
+  document.getElementById('km-bank-box').innerHTML = `<img src="${bankUrl}" alt="Foto Buku Tabungan" class="w-full h-auto object-contain">`;
+
+  document.getElementById('kyc-modal').classList.remove('hidden');
+}
+
+function closeKycModal() {
+  document.getElementById('kyc-modal').classList.add('hidden');
+}
+
+// =========================================================================
+// KALKULATOR PERKIRAAN UNTUNG & RUGI
 // =========================================================================
 function setCalcScheme(scheme) {
   appState.calcScheme = scheme;
@@ -485,7 +824,7 @@ function calculateProfitLoss() {
 }
 
 // =========================================================================
-// TAB 2: AJUKAN MODAL USAHA (FORMULIR UMKM DENGAN REKENING)
+// HALAMAN USER PEMINTA MODAL (BORROWER / UMKM)
 // =========================================================================
 function handleSubmitProposal(e) {
   e.preventDefault();
@@ -504,6 +843,9 @@ function handleSubmitProposal(e) {
 
   const last4 = bankNumber.slice(-4);
   const bankShort = bankName.includes('BSI') ? 'BSI' : bankName;
+
+  const finalKtpImage = appState.tempKtpDataUrl || createSampleKtpSvg(owner, location);
+  const finalBankBookImage = appState.tempBankDataUrl || createSampleBankBookSvg(bankName, accountHolder, last4);
 
   const newBiz = {
     id: 'u-' + Date.now(),
@@ -527,6 +869,8 @@ function handleSubmitProposal(e) {
     umkmConfirmed: false,
     transferRef: '',
     status: 'pending',
+    ktpImage: finalKtpImage,
+    bankBookImage: finalBankBookImage,
     shopping: [
       { item: purpose, cost: target, verified: false }
     ],
@@ -538,24 +882,117 @@ function handleSubmitProposal(e) {
 
   appState.businesses.unshift(newBiz);
   saveData();
-  updatePendingBadge();
   e.target.reset();
+  renderBorrowerStatusList();
 
-  toast(`Pengajuan "${name}" & rekening ${bankShort} (**** ${last4}) masuk ke antrean verifikasi admin!`);
-  switchPage('cek-pengajuan');
+  toast(`Pengajuan "${name}", rekening ${bankShort} (**** ${last4}), & berkas e-KYC berhasil dikirim ke Administrator!`);
+}
+
+function renderBorrowerStatusList() {
+  const container = document.getElementById('borrower-status-list');
+  if (!container) return;
+
+  const statusLabel = {
+    pending: '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Menunggu Verifikasi Admin</span>',
+    approved: '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-[#1D4ED8]">Disetujui & Tayang</span>',
+    rejected: '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">Perlu Perbaikan Data</span>'
+  };
+
+  container.innerHTML = appState.businesses.map(b => {
+    const pct = Math.min(100, Math.round((b.collected / b.target) * 100));
+    return `
+      <div class="p-4 rounded-xl border border-slate-200 bg-[#F0F7FF]/50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <strong class="text-sm text-[#0F172A]">${b.name}</strong>
+            ${statusLabel[b.status]}
+            <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800"><i class="fa-solid fa-id-card mr-1"></i>KTP & Buku Tabungan Terlampir</span>
+          </div>
+          <p class="text-xs text-slate-600">Pemilik: ${b.owner} • Target: <strong>${rupiah(b.target)}</strong> • Terkumpul: <strong class="text-[#1D4ED8]">${rupiah(b.collected)} (${pct}%)</strong></p>
+          <p class="text-[11px] text-slate-500">Rekening Pencairan: ${b.bankShort} - **** ${b.accountLast4} a.n. ${b.accountHolder}</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button onclick="openKycModal('${b.id}')" class="px-3 py-2 rounded-xl bg-blue-50 border border-blue-200 text-[#1D4ED8] text-xs font-bold hover:bg-blue-100">
+            Lihat KTP & Tabungan
+          </button>
+          <button onclick="openReportModal('${b.id}')" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-xs font-bold hover:bg-slate-50">
+            Status & Laporan
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 // =========================================================================
-// TAB 3: CEK & SETUJUI PENGAJUAN (VERIFIKATOR ADMIN)
+// HALAMAN ADMINISTRATOR (PEMINTA MODAL, PEMBERI MODAL, & DAFTAR AKUN)
 // =========================================================================
-function updatePendingBadge() {
-  const count = appState.businesses.filter(b => b.status === 'pending').length;
+function switchAdminSubTab(sub) {
+  appState.adminSubTab = sub;
+  const btnPeminta = document.getElementById('admin-subtab-peminta');
+  const btnPemberi = document.getElementById('admin-subtab-pemberi');
+  const btnUsers = document.getElementById('admin-subtab-users');
+
+  const panelPeminta = document.getElementById('admin-panel-peminta');
+  const panelPemberi = document.getElementById('admin-panel-pemberi');
+  const panelUsers = document.getElementById('admin-panel-users');
+
+  const inactiveCls = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-slate-600 border border-blue-200 hover:bg-blue-50 transition flex items-center gap-2';
+
+  btnPeminta.className = sub === 'peminta'
+    ? 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#1D4ED8] text-white shadow-sm transition flex items-center gap-2'
+    : inactiveCls;
+
+  btnPemberi.className = sub === 'pemberi'
+    ? 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#0284C7] text-white shadow-sm transition flex items-center gap-2'
+    : inactiveCls;
+
+  btnUsers.className = sub === 'users'
+    ? 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#0F172A] text-white shadow-sm transition flex items-center gap-2'
+    : inactiveCls;
+
+  panelPeminta.classList.toggle('hidden', sub !== 'peminta');
+  panelPemberi.classList.toggle('hidden', sub !== 'pemberi');
+  panelUsers.classList.toggle('hidden', sub !== 'users');
+}
+
+function updateAdminCounters() {
+  const pendingCount = appState.businesses.filter(b => b.status === 'pending').length;
   const badge = document.getElementById('pending-counter');
-  if (count > 0) {
-    badge.textContent = count;
-    badge.classList.remove('hidden');
-  } else {
-    badge.classList.add('hidden');
+  if (badge) {
+    if (pendingCount > 0) {
+      badge.textContent = pendingCount;
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+  }
+
+  const txBadge = document.getElementById('funder-tx-counter');
+  if (txBadge) txBadge.textContent = appState.funderLogs.length;
+
+  const userBadge = document.getElementById('registered-users-counter');
+  if (userBadge) userBadge.textContent = appState.users.length;
+
+  const statsBar = document.getElementById('admin-stats-bar');
+  if (statsBar) {
+    const totalUmkm = appState.businesses.length;
+    const totalDanaMasuk = appState.funderLogs.reduce((s, l) => s + l.amount, 0);
+    statsBar.innerHTML = `
+      <div>
+        <span class="block text-[10px] text-sky-200 uppercase font-bold">Total UMKM</span>
+        <strong class="font-display text-lg font-extrabold text-white">${totalUmkm}</strong>
+      </div>
+      <div class="border-x border-white/20 px-3">
+        <span class="block text-[10px] text-amber-200 uppercase font-bold">Antrean Cek</span>
+        <strong class="font-display text-lg font-extrabold text-amber-300">${pendingCount}</strong>
+      </div>
+      <div>
+        <span class="block text-[10px] text-sky-200 uppercase font-bold">Dana Escrow</span>
+        <strong class="font-display text-sm sm:text-base font-extrabold text-emerald-300">${rupiah(totalDanaMasuk)}</strong>
+      </div>
+    `;
   }
 }
 
@@ -565,7 +1002,7 @@ function verifyAndApprove(id) {
   const c3 = document.getElementById(`chk-plan-${id}`)?.checked;
 
   if (!c1 || !c2 || !c3) {
-    toast('Harap centang ketiga checklist verifikasi identitas & rekening terlebih dahulu.');
+    toast('Harap centang ketiga checklist verifikasi e-KTP & buku tabungan terlebih dahulu.');
     return;
   }
 
@@ -573,9 +1010,8 @@ function verifyAndApprove(id) {
   if (!b) return;
   b.status = 'approved';
   saveData();
-  updatePendingBadge();
   renderAdminPage();
-  toast(`"${b.name}" lolos verifikasi & tayang di katalog dengan rekening tersamarkan (**** ${b.accountLast4})!`);
+  toast(`"${b.name}" lolos verifikasi e-KYC & tayang di katalog Pemberi Modal!`);
 }
 
 function requestRevision(id) {
@@ -583,15 +1019,15 @@ function requestRevision(id) {
   if (!b) return;
   b.status = 'rejected';
   saveData();
-  updatePendingBadge();
   renderAdminPage();
   toast(`Status "${b.name}" diubah menjadi Perlu Perbaikan.`);
 }
 
 function renderAdminPage() {
-  updatePendingBadge();
-  const container = document.getElementById('admin-review-list');
+  updateAdminCounters();
 
+  // 1. Render Daftar Permintaan Peminta Modal (UMKM) + Thumbnail KTP & Buku Tabungan
+  const container = document.getElementById('admin-review-list');
   const statusBadge = {
     pending: '<span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Menunggu Verifikasi Admin & Rekening</span>',
     approved: '<span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-[#1D4ED8]">Aktif Tayang di Katalog</span>',
@@ -600,6 +1036,9 @@ function renderAdminPage() {
 
   container.innerHTML = appState.businesses.map(b => {
     const isPending = b.status === 'pending';
+    const ktpUrl = b.ktpImage || createSampleKtpSvg(b.owner, b.location);
+    const bankUrl = b.bankBookImage || createSampleBankBookSvg(b.bankName, b.accountHolder, b.accountLast4);
+
     return `
       <div class="bg-white rounded-2xl border ${isPending ? 'border-blue-300 shadow-md' : 'border-slate-200'} p-6 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
@@ -610,7 +1049,6 @@ function renderAdminPage() {
           <div>${statusBadge[b.status]}</div>
         </div>
 
-        <!-- Ringkasan Usaha & Rekening Pencairan -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-[#F0F7FF] p-4 rounded-xl border border-blue-100 text-xs">
           <div>
             <span class="text-slate-500 block">Kebutuhan Modal & Tenor</span>
@@ -628,16 +1066,48 @@ function renderAdminPage() {
           </div>
         </div>
 
-        <!-- Checklist Verifikasi Admin Wajib Dicentang -->
+        <!-- LAMPRIAN BERKAS e-KYC (FOTO e-KTP & BUKU TABUNGAN) -->
+        <div class="bg-blue-50/50 border border-blue-200 rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs font-bold text-[#0F172A] flex items-center gap-1.5">
+              <i class="fa-solid fa-folder-open text-[#1D4ED8]"></i>
+              <span>Lampiran Dokumen Identitas & Rekening (Klik untuk Perbesar)</span>
+            </p>
+            <button type="button" onclick="openKycModal('${b.id}')" class="text-xs font-bold text-[#1D4ED8] hover:underline">
+              <i class="fa-solid fa-magnifying-glass-plus mr-1"></i>Perbesar Kedua Dokumen
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div onclick="openKycModal('${b.id}')" class="cursor-pointer group bg-white p-2.5 rounded-xl border border-slate-200 hover:border-[#1D4ED8] transition flex items-center gap-3">
+              <img src="${ktpUrl}" alt="Foto e-KTP" class="w-24 h-16 object-cover rounded-lg border border-slate-200 shrink-0">
+              <div class="text-xs">
+                <strong class="block text-[#0F172A] group-hover:text-[#1D4ED8]">Foto e-KTP Pemilik</strong>
+                <span class="text-[11px] text-slate-500">a.n. ${b.owner}</span>
+                <span class="block text-[10px] font-bold text-[#0284C7] mt-0.5">Klik untuk periksa</span>
+              </div>
+            </div>
+
+            <div onclick="openKycModal('${b.id}')" class="cursor-pointer group bg-white p-2.5 rounded-xl border border-slate-200 hover:border-[#1D4ED8] transition flex items-center gap-3">
+              <img src="${bankUrl}" alt="Foto Buku Tabungan" class="w-24 h-16 object-cover rounded-lg border border-slate-200 shrink-0">
+              <div class="text-xs">
+                <strong class="block text-[#0F172A] group-hover:text-[#1D4ED8]">Sampul Buku Tabungan</strong>
+                <span class="text-[11px] text-slate-500">${b.bankShort} • a.n. ${b.accountHolder}</span>
+                <span class="block text-[10px] font-bold text-[#0284C7] mt-0.5">Klik untuk periksa</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-2 text-xs font-semibold text-slate-700">
           <p class="text-[11px] uppercase tracking-wider text-slate-500 font-bold">Checklist Verifikasi Wajib:</p>
           <label class="flex items-center gap-2.5 cursor-pointer">
             <input type="checkbox" id="chk-id-${b.id}" ${!isPending ? 'checked' : ''} class="rounded text-[#1D4ED8]">
-            <span>Identitas pemilik usaha (KTP) & foto tempat usaha valid</span>
+            <span>Foto e-KTP pemilik usaha (${b.owner}) jelas, terbaca & valid</span>
           </label>
           <label class="flex items-center gap-2.5 cursor-pointer">
             <input type="checkbox" id="chk-bank-${b.id}" ${!isPending ? 'checked' : ''} class="rounded text-[#1D4ED8]">
-            <span>Nama pemilik rekening bank (${b.accountHolder}) sama dengan nama pemilik UMKM (${b.owner})</span>
+            <span>Nama di sampul buku tabungan (${b.accountHolder}) sama persis dengan nama di e-KTP (${b.owner})</span>
           </label>
           <label class="flex items-center gap-2.5 cursor-pointer">
             <input type="checkbox" id="chk-plan-${b.id}" ${!isPending ? 'checked' : ''} class="rounded text-[#1D4ED8]">
@@ -645,7 +1115,6 @@ function renderAdminPage() {
           </label>
         </div>
 
-        <!-- Tombol Aksi Admin -->
         <div class="flex flex-wrap items-center gap-3 pt-1">
           <button onclick="verifyAndApprove('${b.id}')" class="px-4 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-blue-800 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center gap-2">
             <i class="fa-solid fa-check"></i>
@@ -654,22 +1123,74 @@ function renderAdminPage() {
           <button onclick="requestRevision('${b.id}')" class="px-4 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-700 border border-rose-200 font-bold text-xs sm:text-sm transition">
             Minta Perbaikan
           </button>
+          <button onclick="openReportModal('${b.id}')" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition">
+            Cek Rekening & Laporan
+          </button>
         </div>
       </div>
     `;
   }).join('');
-}
 
-function renderAll() {
-  updatePendingBadge();
-  setFilter(appState.activeFilter);
-  setCalcScheme('Mudharabah');
-  setCalcCondition('profit');
-  renderAdminPage();
+  // 2. Render Daftar Aktivitas Pemberi Modal (Pendana)
+  const funderTable = document.getElementById('admin-funder-table');
+  if (funderTable) {
+    funderTable.innerHTML = appState.funderLogs.map(log => {
+      const biz = appState.businesses.find(b => b.id === log.businessId);
+      const bizName = biz ? biz.name : 'UMKM';
+      const vaNum = biz ? biz.vaNumber : '-';
+      const statusHtml = biz && biz.disbursed
+        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800"><i class="fa-solid fa-check-double"></i> Cair ke UMKM (${biz.transferRef})</span>`
+        : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800"><i class="fa-solid fa-vault"></i> Ditampung di VA Escrow</span>`;
+
+      return `
+        <tr class="hover:bg-blue-50/40">
+          <td class="p-3.5">
+            <strong class="block text-[#0F172A]">${log.funderName}</strong>
+            <span class="text-[11px] text-slate-500">${log.funderEmail} • ${log.date}</span>
+          </td>
+          <td class="p-3.5 font-semibold text-slate-800">${bizName}</td>
+          <td class="p-3.5 text-xs font-mono text-[#1D4ED8]">${vaNum}</td>
+          <td class="p-3.5 text-right font-extrabold text-[#0F172A]">${rupiah(log.amount)}</td>
+          <td class="p-3.5 text-center">${statusHtml}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  // 3. Render Daftar Akun Terdaftar (Bawaan & Sign Up Baru)
+  const usersTable = document.getElementById('admin-users-table');
+  if (usersTable) {
+    const rolePill = {
+      admin: '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-[#1D4ED8]">Administrator</span>',
+      funder: '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Pemberi Modal</span>',
+      borrower: '<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Peminta Modal (UMKM)</span>'
+    };
+
+    usersTable.innerHTML = appState.users.map(u => {
+      const kycCell = u.role === 'borrower'
+        ? `<button type="button" onclick="openUserKycModal('${u.id}')" class="px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-[#1D4ED8] border border-blue-200 text-[11px] font-bold transition">
+            <i class="fa-solid fa-id-card mr-1"></i>Lihat KTP & Tabungan
+          </button>`
+        : `<span class="text-[11px] text-slate-400">Tidak wajib</span>`;
+
+      return `
+        <tr class="hover:bg-blue-50/40">
+          <td class="p-3.5 font-bold text-[#0F172A]">${u.name}</td>
+          <td class="p-3.5 font-mono text-xs text-slate-700">${u.email}</td>
+          <td class="p-3.5">${rolePill[u.role] || u.role}</td>
+          <td class="p-3.5">${kycCell}</td>
+          <td class="p-3.5 text-xs text-slate-500">${u.source || 'Akun Bawaan'}</td>
+        </tr>
+      `;
+    }).join('');
+  }
 }
 
 window.addEventListener('DOMContentLoaded', () => {
   initData();
-  renderAll();
-  switchPage('beri-modal');
+  if (appState.currentUser) {
+    applyRoleAccess();
+  } else {
+    switchAuthTab('login');
+  }
 });

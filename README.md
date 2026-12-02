@@ -1,26 +1,11 @@
-# RakyatFund Syariah — Prototype Platform Pendanaan Produktif UMKM Syariah
+# RakyatFund Syariah — Prototype dengan Sign Up, Login 3 Peran & Unggah Berkas e-KYC
 
-Prototype antarmuka web statis untuk simulasi platform pendanaan produktif UMKM berbasis syariah (akad *Mudharabah* dan *Musyarakah*) dengan mekanisme rekening penampungan (*Virtual Account Escrow*) dan transparansi laporan usaha.
+Prototype antarmuka web statis untuk simulasi platform pendanaan produktif UMKM berbasis syariah (*Mudharabah* & *Musyarakah*) dengan fitur pendaftaran akun baru (**Sign Up**), masuk (**Log In**) untuk **3 tipe peran**, serta unggah & verifikasi **foto e-KTP dan buku tabungan** untuk Peminta Modal.
 
-## Struktur Folder
-
-```text
-├── index.html             # Halaman utama aplikasi (wajib bernama index.html untuk GitHub Pages)
-├── README.md              # Dokumentasi repositori
-├── css/
-│   └── style.css          # Gaya kustom, gradien hero, dan scrollbar
-└── js/
-    ├── tailwind-config.js # Konfigurasi tema font dan palet warna Tailwind CSS
-    ├── data.js            # Data simulasi awal daftar UMKM
-    ├── state.js           # Manajemen state, penyimpanan localStorage, dan utilitas format
-    └── app.js             # Logika navigasi, filter, modal transaksi, kalkulator, dan verifikasi admin
-```
-
-## Cara Menjalankan via GitHub Pages
-
-1. Buat repositori baru di GitHub (misalnya `rakyatfund-syariah`).
-2. Unggah seluruh isi folder ini (`index.html`, `README.md`, folder `css/`, dan folder `js/`) ke cabang utama (`main`).
-3. Buka menu **Settings** > **Pages** di repositori GitHub Anda.
-4. Pada bagian **Build and deployment** > **Source**, pilih **Deploy from a branch**.
-5. Pilih branch **`main`** dan folder **`/ (root)`**, lalu klik **Save**.
-6. Tunggu 1–2 menit hingga tautan GitHub Pages aktif dan aplikasi dapat langsung dibuka melalui browser.
+## Fitur Utama
+- **Sign Up & Login 3 Peran:** Pengguna dapat memilih peran (**Pemberi Modal**, **Peminta Modal**, atau **Administrator**).
+- **Unggah Foto e-KTP & Buku Tabungan (Peminta Modal):**
+  - Saat mendaftar (*Sign Up*) atau mengisi formulir pengajuan modal sebagai **Peminta Modal**, pengguna dapat mengunggah file gambar e-KTP & buku tabungan (atau menggunakan tombol *Pakai Contoh* untuk demo cepat).
+  - Dokumen yang diunggah saat *Sign Up* otomatis terisi ke formulir pengajuan modal.
+- **Verifikasi Visual e-KYC di Dashboard Administrator:**
+  - Administrator dapat melihat pratinjau langsung dan memperbesar foto e-KTP serta sampul buku tabungan milik Peminta Modal untuk mencocokkan kesesuaian nama sebelum menyetujui proposal.
