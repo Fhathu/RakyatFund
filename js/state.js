@@ -40,7 +40,20 @@ function initData() {
 
     appState.businesses = savedBiz ? JSON.parse(savedBiz) : JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));
     appState.funderLogs = savedLogs ? JSON.parse(savedLogs) : JSON.parse(JSON.stringify(DEFAULT_FUNDER_LOGS));
-    appState.users = savedUsers ? JSON.parse(savedUsers) : JSON.parse(JSON.stringify(DEFAULT_USERS));
+    const parsedUsers = savedUsers ? JSON.parse(savedUsers) : JSON.parse(JSON.stringify(DEFAULT_USERS));
+    // Pastikan akun Administrator hanya 1 user (admin@rakyatfund.id) dan tidak bisa bertambah
+    let adminSeen = false;
+    appState.users = parsedUsers.filter(u => {
+      if (u.role === 'admin') {
+        if (adminSeen) return false;
+        adminSeen = true;
+        return u.email.toLowerCase() === 'admin@rakyatfund.id';
+      }
+      return true;
+    });
+    if (!adminSeen) {
+      appState.users.unshift(JSON.parse(JSON.stringify(DEFAULT_USERS[0])));
+    }
     appState.currentUser = savedCurrentUser ? JSON.parse(savedCurrentUser) : null;
   } catch (e) {
     appState.businesses = JSON.parse(JSON.stringify(DEFAULT_BUSINESSES));

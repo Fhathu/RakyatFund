@@ -132,6 +132,14 @@ function handleSignupSubmit(e) {
   e.preventDefault();
   const roleInput = document.querySelector('input[name="signup-role"]:checked');
   const role = roleInput ? roleInput.value : 'funder';
+  const errBoxPre = document.getElementById('signup-error');
+
+  // Kunci keamanan: Blokir pendaftaran role admin & batasi hanya untuk funder atau borrower
+  if (role !== 'funder' && role !== 'borrower') {
+    errBoxPre.textContent = 'Pendaftaran akun baru hanya tersedia untuk peran Pemberi Modal dan Peminta Modal. Akun Administrator dibatasi 1 user internal.';
+    errBoxPre.classList.remove('hidden');
+    return;
+  }
   const name = document.getElementById('signup-name').value.trim();
   const email = document.getElementById('signup-email').value.trim().toLowerCase();
   const password = document.getElementById('signup-password').value;

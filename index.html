@@ -65,7 +65,7 @@
           </div>
           <div class="flex items-start gap-2.5 text-slate-200">
             <i class="fa-solid fa-user-shield text-sky-400 mt-0.5"></i>
-            <span><strong>Administrator:</strong> Memeriksa berkas e-KYC & permintaan UMKM, serta memantau transaksi pemberi modal.</span>
+            <span><strong>Administrator (1 Akun Internal):</strong> Verifikator tunggal sistem yang memeriksa berkas e-KYC &amp; permintaan UMKM (tidak tersedia untuk pendaftaran umum).</span>
           </div>
         </div>
       </div>
@@ -152,40 +152,29 @@
           </div>
 
           <form onsubmit="handleSignupSubmit(event)" class="space-y-3.5 text-sm">
-            <!-- Pilihan Kartu Role Interaktif -->
+            <!-- Pilihan Kartu Role Interaktif (Hanya 2 Role Publik) -->
             <div>
               <label class="block font-bold text-slate-700 mb-1.5">1. Pilih Peran (Role) Anda *</label>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label class="cursor-pointer">
                   <input type="radio" name="signup-role" value="funder" checked onchange="toggleSignupBorrowerDocs()" class="peer sr-only">
-                  <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-[#1D4ED8] peer-checked:bg-blue-50/80 transition">
+                  <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-[#1D4ED8] peer-checked:bg-blue-50/80 transition">
                     <div class="flex items-center gap-1.5 font-bold text-xs text-[#0F172A]">
                       <i class="fa-solid fa-hand-holding-dollar text-emerald-600"></i>
                       <span>Pemberi Modal</span>
                     </div>
-                    <p class="text-[10px] text-slate-500 mt-1">Mendanai UMKM & bagi hasil</p>
+                    <p class="text-[10px] text-slate-500 mt-1">Mendanai UMKM &amp; bagi hasil</p>
                   </div>
                 </label>
 
                 <label class="cursor-pointer">
                   <input type="radio" name="signup-role" value="borrower" onchange="toggleSignupBorrowerDocs()" class="peer sr-only">
-                  <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-[#1D4ED8] peer-checked:bg-blue-50/80 transition">
+                  <div class="p-3.5 rounded-xl border-2 border-slate-200 peer-checked:border-[#1D4ED8] peer-checked:bg-blue-50/80 transition">
                     <div class="flex items-center gap-1.5 font-bold text-xs text-[#0F172A]">
                       <i class="fa-solid fa-store text-amber-600"></i>
                       <span>Peminta Modal</span>
                     </div>
                     <p class="text-[10px] text-slate-500 mt-1">Pelaku UMKM ajukan modal</p>
-                  </div>
-                </label>
-
-                <label class="cursor-pointer">
-                  <input type="radio" name="signup-role" value="admin" onchange="toggleSignupBorrowerDocs()" class="peer sr-only">
-                  <div class="p-3 rounded-xl border-2 border-slate-200 peer-checked:border-[#1D4ED8] peer-checked:bg-blue-50/80 transition">
-                    <div class="flex items-center gap-1.5 font-bold text-xs text-[#0F172A]">
-                      <i class="fa-solid fa-user-shield text-[#1D4ED8]"></i>
-                      <span>Administrator</span>
-                    </div>
-                    <p class="text-[10px] text-slate-500 mt-1">Verifikator & pengelola</p>
                   </div>
                 </label>
               </div>
